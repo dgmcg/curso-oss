@@ -1,0 +1,15 @@
+body { margin: 0; }
+[hidden] { display: none !important; }
+a.btn { text-decoration: none; display: inline-block; }
+.plat-nav { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem 1rem; flex-wrap: wrap; font-size: 0.92rem; margin-bottom: -1.5rem; }
+.plat-nav a { color: var(--lei, #1f4f8f); font-weight: 700; text-decoration: none; }
+.plat-nav a:hover { text-decoration: underline; }
+.plat-nav span { color: var(--muted, #56677e); }
+.plat-concluido { background: var(--ok-soft, #e1f3e6); border: 1px solid var(--ok, #1a7a3c); border-radius: 0.7rem; padding: 1rem 1.1rem; display: flex; flex-direction: column; gap: 0.5rem; }
+.plat-concluido b { font-family: var(--f-display, inherit); font-size: 1.15rem; }
+.plat-status { font-weight: 700; margin: 0; }
+.plat-status.ok { color: var(--ok, #1a7a3c); }
+.plat-status.erro { color: var(--erro, #b3261e); }
+.plat-proximo { margin-top: 0.5rem; }
+
+.link-sair { background: none; border: 0; padding: 0; color: var(--lei); font: inherit; text-decoration: underline; cursor: pointer; }

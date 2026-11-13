@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Certificado · Do Edital ao Apito Final</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Mono:wght@500&display=swap">
+<link rel="stylesheet" href="estilo.css">
+<link rel="stylesheet" href="cliente.css">
+
+
+</head>
+<body data-pagina="certificado">
+<main class="pagina">
+  <div id="cert-area"></div>
+  <footer class="rodape">
+    <span><b>Fontes do curso:</b> Lei Estadual nº 15.210/2013; Decreto Estadual nº 58.200/2025.</span>
+  </footer>
+</main>
+
+<script src="config.js"></script>
+<script src="cliente.js"></script>
+<script>
+window.PLAT.pronto(function (D) {
+  "use strict";
+  function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+  var area = document.getElementById("cert-area");
+  var voltar = '<a class="btn sec" href="' + esc(window.PLAT.url("inicio")) + '" target="_top">Voltar ao início</a>';
+  if (!D.certificado) {
+    area.innerHTML = '<section class="secao"><h1>Certificado ainda não liberado</h1><p>Faça pelo menos uma tentativa em cada um dos seis blocos e no jogo final.</p><div class="acoes">' + voltar + "</div></section>";
+    return;
+  }
+  var c = D.certificado;
+  area.innerHTML =
+    '<div class="certificado">' +
+      '<span class="rotulo">GGPCG · Capacitação da equipe</span>' +
+      "<h1>Certificado de conclusão</h1>" +
+      "<p>Certificamos, de forma simbólica, que</p>" +
+      '<p class="nome-cert"><mark>' + esc(c.nome) + "</mark></p>" +
+      "<p>concluiu o mini curso <b>" + esc(c.curso) + "</b>, com seis blocos sobre a Lei Estadual nº 15.210/2013 e o Decreto Estadual nº 58.200/2025 e o jogo final Apito Final.</p>" +
+      '<div class="cert-dados"><span>Concluído em ' + esc(c.data) + "</span><span>Nota final " + esc(c.nota) + " de 100</span></div>" +
+      '<div class="assinatura">' + esc(c.assinatura) + "</div>" +
+      '<p class="cert-aviso">Certificado simbólico, sem validade acadêmica. Serve apenas como registro demonstrativo da conclusão do curso.</p>' +
+    "</div>" +
+    '<div class="acoes nao-imprimir"><button class="btn" type="button" id="imprimir">Imprimir ou salvar em PDF</button>' + voltar + "</div>" +
+    '<p class="dica nao-imprimir">Se o botão não abrir a impressão, use Ctrl+P no computador ou faça uma captura de tela no celular.</p>';
+  document.getElementById("imprimir").addEventListener("click", function () { try { window.print(); } catch (e) {} });
+});
+</script>
+
+</body>
+</html>

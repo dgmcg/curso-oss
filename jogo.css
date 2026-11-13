@@ -1,0 +1,61 @@
+/* ===== Jogo final ===== */
+.jogo { display: flex; flex-direction: column; gap: 0.75rem; }
+.hud {
+  display: grid; grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr)); gap: 0.4rem;
+  font-variant-numeric: tabular-nums;
+}
+.hud > div { background: var(--surface); border: 1px solid var(--line); border-radius: 0.5rem; padding: 0.45rem 0.6rem; display: flex; flex-direction: column; min-width: 0; }
+.hud b { font-family: var(--f-display); font-size: 1rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 34rem) { .hud { grid-template-columns: repeat(3, minmax(0, 1fr)); } .hud > div:first-child { grid-column: 1 / -1; } }
+.palco { position: relative; border-radius: 0.8rem; overflow: hidden; background: #2f7a46; box-shadow: 0 0 0 1px var(--line); touch-action: none; user-select: none; -webkit-user-select: none; }
+.palco canvas { display: block; width: 100%; outline: none; }
+.palco canvas:focus-visible { outline: 3px solid var(--marca-bg); outline-offset: -3px; }
+.aviso {
+  position: absolute; left: 0.6rem; right: 0.6rem; top: 0.6rem; z-index: 2;
+  background: rgba(10, 24, 40, 0.92); color: #f4f7fb; border-radius: 0.6rem; padding: 0.6rem 0.8rem;
+  font-size: 0.95rem; line-height: 1.4; opacity: 0; transform: translateY(-8px); transition: opacity 0.2s, transform 0.2s; pointer-events: none;
+}
+.aviso.visivel { opacity: 1; transform: none; }
+.aviso.erro { background: rgba(120, 22, 14, 0.94); }
+.aviso .art { background: rgba(255, 255, 255, 0.16); color: #fff; }
+.tela {
+  position: absolute; inset: 0; z-index: 3; background: rgba(9, 28, 18, 0.9); color: #f4f7fb;
+  display: flex; flex-direction: column; justify-content: center; gap: 0.9rem; padding: 1.25rem; overflow-y: auto;
+}
+.tela h2, .tela h3 { color: #fff; }
+.tela p { color: #dfe9e2; }
+.tela .rotulo { color: #ffe55c; }
+.tela ul { margin: 0; padding-left: 1.1rem; display: flex; flex-direction: column; gap: 0.3rem; color: #dfe9e2; font-size: 0.95rem; }
+.modos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; }
+@media (max-width: 30rem) { .modos { grid-template-columns: 1fr; } }
+.modo {
+  border: 2px solid #ffe55c; background: rgba(255, 229, 92, 0.08); color: #fff; border-radius: 0.7rem;
+  padding: 0.8rem 0.9rem; text-align: left; display: flex; flex-direction: column; gap: 0.2rem;
+}
+.modo b { font-family: var(--f-display); font-size: 1.15rem; }
+.modo span { color: #dfe9e2; font-size: 0.9rem; }
+.modo:hover, .modo:focus-visible { background: rgba(255, 229, 92, 0.2); }
+.btn.claro { background: #ffe55c; border-color: #ffe55c; color: #13233b; align-self: flex-start; }
+.btn.claro.sec { background: transparent; color: #ffe55c; }
+.controles { display: grid; grid-template-columns: 1fr auto 1fr; gap: 0.5rem; align-items: stretch; }
+.controles .seta { font-size: 1.4rem; padding: 0.7rem 0; border-radius: 0.6rem; border: 2px solid var(--ink); background: var(--surface); color: var(--ink); font-weight: 800; touch-action: manipulation; }
+.controles .meio { display: flex; gap: 0.5rem; }
+.controles .meio .btn { padding-inline: 0.9rem; }
+#b-seguir { background: var(--marca-bg); color: var(--marca-fg); border-color: var(--marca-bg); }
+.dica-teclas { font-size: 0.88rem; color: var(--muted); }
+.fim { display: flex; flex-direction: column; gap: 1rem; }
+.fim-placar { display: flex; align-items: baseline; gap: 0.5rem; }
+.fim-placar .placar { color: var(--ink); }
+.fim table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+.fim th, .fim td { text-align: left; padding: 0.45rem 0.5rem; border-bottom: 1px solid var(--line); }
+.fim th { font-family: var(--f-mono); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 500; }
+.fim td:not(:first-child), .fim th:not(:first-child) { text-align: right; white-space: nowrap; }
+.tabela-rolagem { overflow-x: auto; }
+.revisao { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.5rem; }
+.revisao li { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--erro); border-radius: 0.5rem; padding: 0.65rem 0.85rem; display: flex; flex-direction: column; gap: 0.2rem; }
+.status-envio { font-weight: 700; }
+#jogo-bloqueio:empty { display: none; }
+#fim-titulo:focus { outline: none; }
+.tela.erro { background: rgba(72, 16, 12, 0.94); }
+.tela .te-dica { font-size: 0.85rem; color: #c9d6cd; }
+#te-texto { font-size: 1.05rem; line-height: 1.5; color: #fff; }

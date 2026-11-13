@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Afinal, o que é uma OSS?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Mono:wght@500&display=swap">
+
+<link rel="stylesheet" href="cliente.css">
+
+<style>
+/* Layout: uma coluna de leitura, como um caderno de estudo da norma; o texto legal aparece "anotado" com marca-texto */
+:root {
+  --paper: #f4f7fb;
+  --surface: #ffffff;
+  --ink: #13233b;
+  --muted: #56677e;
+  --line: #d5dde9;
+  --lei: #1f4f8f;
+  --lei-soft: #e3ecf8;
+  --decreto: #0d7560;
+  --decreto-soft: #ddf2ec;
+  --marca-bg: #ffe55c;
+  --marca-fg: #13233b;
+  --ok: #1a7a3c;
+  --ok-soft: #e1f3e6;
+  --erro: #b3261e;
+  --erro-soft: #fbe6e4;
+  --f-display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --f-body: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #0e1623; --surface: #162133; --ink: #e6edf7; --muted: #9db0c8; --line: #2a3a53;
+    --lei: #86b4f2; --lei-soft: #1c2d48; --decreto: #5fd1b3; --decreto-soft: #143630;
+    --marca-bg: #6d5c00; --marca-fg: #fff6c2;
+    --ok: #6fd28f; --ok-soft: #173326; --erro: #ff8a80; --erro-soft: #3a1c1c;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #0e1623; --surface: #162133; --ink: #e6edf7; --muted: #9db0c8; --line: #2a3a53;
+  --lei: #86b4f2; --lei-soft: #1c2d48; --decreto: #5fd1b3; --decreto-soft: #143630;
+  --marca-bg: #6d5c00; --marca-fg: #fff6c2;
+  --ok: #6fd28f; --ok-soft: #173326; --erro: #ff8a80; --erro-soft: #3a1c1c;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--f-body);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+}
+.pagina {
+  max-width: 46rem;
+  margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 2rem 4rem;
+  display: flex;
+  flex-direction: column;
+  gap: 3.25rem;
+}
+h1, h2, h3 { font-family: var(--f-display); text-wrap: balance; line-height: 1.15; margin: 0; }
+h1 { font-size: clamp(2rem, 6vw, 3rem); font-weight: 800; letter-spacing: -0.01em; }
+h2 { font-size: clamp(1.4rem, 4vw, 1.85rem); font-weight: 800; }
+h3 { font-size: 1.1rem; font-weight: 600; }
+p { margin: 0; max-width: 65ch; }
+.rotulo {
+  font-family: var(--f-mono); font-size: 0.75rem; text-transform: uppercase;
+  letter-spacing: 0.08em; color: var(--muted);
+}
+.secao { display: flex; flex-direction: column; gap: 1.1rem; }
+.art {
+  font-family: var(--f-mono); font-size: 0.78rem; white-space: nowrap;
+  color: var(--lei); background: var(--lei-soft); border-radius: 4px; padding: 0.05rem 0.4rem;
+}
+.art.dec { color: var(--decreto); background: var(--decreto-soft); }
+mark {
+  background: linear-gradient(100deg, transparent 0.15em, var(--marca-bg) 0.25em, var(--marca-bg) calc(100% - 0.2em), transparent calc(100% - 0.1em));
+  color: var(--marca-fg); padding: 0 0.15em; border-radius: 2px;
+}
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 3px solid var(--lei); outline-offset: 2px; border-radius: 6px; }
+
+/* Cabeçalho */
+.topo { display: flex; flex-direction: column; gap: 1rem; }
+.trilha { display: flex; flex-wrap: wrap; gap: 0.4rem; list-style: none; padding: 0; margin: 0; }
+.trilha li {
+  font-family: var(--f-mono); font-size: 0.72rem; padding: 0.2rem 0.55rem;
+  border: 1px solid var(--line); border-radius: 999px; color: var(--muted);
+}
+.trilha li.atual { border-color: var(--ink); color: var(--ink); background: var(--marca-bg); color: var(--marca-fg); }
+.meta { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; color: var(--muted); font-size: 0.95rem; }
+
+/* Personagens */
+.fala { display: grid; grid-template-columns: 2.6rem 1fr; gap: 0.75rem; align-items: start; }
+.avatar {
+  width: 2.6rem; height: 2.6rem; border-radius: 50%; display: grid; place-items: center;
+  font-family: var(--f-display); font-weight: 800; font-size: 1.15rem; color: var(--surface);
+  background: var(--lei);
+}
+.fala.decreto .avatar { background: var(--decreto); border-radius: 0.55rem; }
+.balao {
+  min-width: 0; background: var(--lei-soft); border-radius: 0 0.9rem 0.9rem 0.9rem;
+  padding: 0.75rem 1rem; display: flex; flex-direction: column; gap: 0.2rem;
+}
+.fala.decreto .balao { background: var(--decreto-soft); }
+.balao b.nome { font-family: var(--f-display); font-size: 0.85rem; color: var(--lei); }
+.fala.decreto .balao b.nome { color: var(--decreto); }
+
+/* Texto legal anotado */
+.textolegal {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 0.6rem;
+  padding: 1.1rem 1.2rem; font-size: 1.05rem; line-height: 1.75;
+}
+.textolegal .fonte { display: block; margin-bottom: 0.4rem; }
+.termo {
+  background: none; border: 0; padding: 0 0.1em; border-bottom: 2px dashed var(--lei);
+  font: inherit; line-height: inherit; text-align: left;
+}
+.termo[aria-pressed="true"] { background: var(--marca-bg); color: var(--marca-fg); border-bottom-color: transparent; border-radius: 2px; }
+.nota {
+  border-left: 4px solid var(--marca-bg); padding: 0.6rem 0 0.6rem 1rem;
+  display: flex; flex-direction: column; gap: 0.35rem; min-height: 4.5rem;
+}
+.dica { color: var(--muted); font-size: 0.92rem; }
+
+/* Estatuto */
+.clausulas { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.5rem; }
+.clausula label {
+  display: grid; grid-template-columns: 1.4rem 1fr; gap: 0.6rem; align-items: start;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 0.5rem;
+  padding: 0.65rem 0.8rem; cursor: pointer;
+}
+.clausula input { width: 1.15rem; height: 1.15rem; margin-top: 0.2rem; accent-color: var(--lei); }
+.clausula .porque { grid-column: 2; font-size: 0.9rem; }
+.clausula.certo label { border-color: var(--ok); background: var(--ok-soft); }
+.clausula.errado label { border-color: var(--erro); background: var(--erro-soft); }
+.acoes { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; }
+.btn {
+  border: 2px solid var(--ink); background: var(--ink); color: var(--paper);
+  padding: 0.6rem 1.1rem; border-radius: 0.5rem; font-weight: 700;
+}
+.btn.sec { background: transparent; color: var(--ink); }
+.resultado { font-weight: 700; }
+
+/* Órgãos */
+.orgaos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; }
+.orgao {
+  border: 1px solid var(--line); background: var(--surface); border-radius: 0.5rem;
+  padding: 0.75rem 0.6rem; text-align: left; display: flex; flex-direction: column; gap: 0.2rem;
+}
+.orgao small { color: var(--muted); font-size: 0.8rem; }
+.orgao[aria-selected="true"] { border: 2px solid var(--ink); padding: calc(0.75rem - 1px) calc(0.6rem - 1px); }
+.painel { background: var(--surface); border: 1px solid var(--line); border-radius: 0.6rem; padding: 1rem 1.2rem; display: flex; flex-direction: column; gap: 0.7rem; }
+.painel ul { margin: 0; padding-left: 1.2rem; display: flex; flex-direction: column; gap: 0.25rem; }
+.selo { display: inline-flex; gap: 0.4rem; align-items: center; font-weight: 700; padding: 0.35rem 0.7rem; border-radius: 0.4rem; align-self: flex-start; }
+.selo.nao { background: var(--erro-soft); color: var(--erro); }
+.selo.sim { background: var(--ok-soft); color: var(--ok); }
+@media (max-width: 30rem) { .orgaos { grid-template-columns: 1fr; } }
+
+/* Título x Contrato */
+.comparativo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
+.coluna { background: var(--surface); border: 1px solid var(--line); border-radius: 0.6rem; padding: 1rem; display: flex; flex-direction: column; gap: 0.6rem; min-width: 0; }
+.coluna ul { margin: 0; padding-left: 1.1rem; display: flex; flex-direction: column; gap: 0.4rem; }
+.coluna h3 { display: flex; gap: 0.5rem; align-items: baseline; }
+@media (max-width: 34rem) { .comparativo { grid-template-columns: 1fr; } }
+
+/* Mito ou verdade */
+.cartas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
+@media (max-width: 34rem) { .cartas { grid-template-columns: 1fr; } }
+.carta { perspective: 900px; border: 0; padding: 0; background: none; text-align: left; min-height: 11rem; }
+.carta-in { display: grid; height: 100%; transition: transform 0.5s ease; transform-style: preserve-3d; }
+.face {
+  grid-area: 1 / 1; backface-visibility: hidden; border-radius: 0.7rem; padding: 1rem;
+  display: flex; flex-direction: column; gap: 0.5rem; border: 1px solid var(--line); background: var(--surface);
+}
+.face.verso { transform: rotateY(180deg); }
+.carta[aria-pressed="true"] .carta-in { transform: rotateY(180deg); }
+.face .pede { margin-top: auto; color: var(--muted); font-size: 0.85rem; }
+.veredito { font-family: var(--f-display); font-weight: 800; font-size: 1.3rem; }
+.veredito.mito { color: var(--erro); }
+.veredito.verdade { color: var(--ok); }
+
+/* Questionário */
+.quiz { background: var(--surface); border: 1px solid var(--line); border-radius: 0.8rem; padding: 1.25rem; display: flex; flex-direction: column; gap: 1rem; }
+.quiz-topo { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; font-variant-numeric: tabular-nums; }
+.barra { height: 6px; background: var(--line); border-radius: 999px; overflow: hidden; }
+.barra span { display: block; height: 100%; background: var(--lei); width: 0; transition: width 0.3s; }
+.opcoes { display: flex; flex-direction: column; gap: 0.5rem; }
+.opcao {
+  border: 1px solid var(--line); background: var(--paper); border-radius: 0.5rem;
+  padding: 0.7rem 0.9rem; text-align: left; display: grid; grid-template-columns: 1.6rem 1fr; gap: 0.5rem;
+}
+.opcao .letra { font-family: var(--f-mono); color: var(--muted); }
+.opcao:disabled { cursor: default; }
+.opcao.correta { border-color: var(--ok); background: var(--ok-soft); }
+.opcao.marcada-errada { border-color: var(--erro); background: var(--erro-soft); }
+.explica { border-radius: 0.5rem; padding: 0.8rem 1rem; display: flex; flex-direction: column; gap: 0.4rem; }
+.explica.ok { background: var(--ok-soft); }
+.explica.erro { background: var(--erro-soft); }
+.explica b.v { font-family: var(--f-display); }
+.explica.ok b.v { color: var(--ok); }
+.explica.erro b.v { color: var(--erro); }
+.placar { font-family: var(--f-display); font-weight: 800; font-size: clamp(2.5rem, 10vw, 4rem); font-variant-numeric: tabular-nums; line-height: 1; }
+
+.rodape { border-top: 1px solid var(--line); padding-top: 1.25rem; display: flex; flex-direction: column; gap: 0.5rem; color: var(--muted); font-size: 0.88rem; }
+
+@media (prefers-reduced-motion: reduce) {
+  .carta-in, .barra span { transition: none; }
+}
+</style>
+</head>
+<body data-pagina="bloco1">
+<main class="pagina">
+
+  <header class="topo">
+    <ol class="trilha" aria-label="Blocos do curso">
+      <li class="atual" aria-current="step">1 · O que é uma OSS</li>
+      <li>2 · Virando OSS</li>
+      <li>3 · Seleção e contrato</li>
+      <li>4 · O dinheiro</li>
+      <li>5 · A avaliação</li>
+      <li>6 · Quando dá errado</li>
+    </ol>
+    <span class="rotulo">Do Edital ao Apito Final · Bloco 1</span>
+    <h1>Afinal, o que é uma OSS?</h1>
+    <div class="meta"><span>Cerca de 7 minutos</span><span>6 perguntas no final</span><span>Sem nota mínima</span></div>
+    <p>Nesta história, o <b>Instituto Vida Plena</b> quer gerir a <b>UPA Serra Verde</b>, uma unidade do Estado. Antes de qualquer contrato, ele precisa entender que tipo de entidade pode fazer isso. Você vai acompanhar o Instituto em cada bloco, até o fim do contrato.</p>
+    <div class="fala lei">
+      <div class="avatar" aria-hidden="true">L</div>
+      <div class="balao"><b class="nome">A Lei 15.210/2013</b><span>Eu digo <b>o quê</b>: quem pode ser OSS, o que o contrato precisa ter, quais são as sanções.</span></div>
+    </div>
+    <div class="fala decreto">
+      <div class="avatar" aria-hidden="true">D</div>
+      <div class="balao"><b class="nome">O Decreto 58.200/2025</b><span>E eu digo <b>como</b>: prazos, documentos, quem analisa e em que ordem. Eu regulamento a Lei, nunca vou contra ela.</span></div>
+    </div>
+  </header>
+
+  <!-- Parte 1 -->
+  <section class="secao" aria-labelledby="p1">
+    <span class="rotulo">Parte 1 de 5 · A definição</span>
+    <h2 id="p1">Uma frase da Lei, quatro ideias</h2>
+    <p>A definição de OSS está logo no primeiro artigo. Toque nos trechos sublinhados para ver o que cada um quer dizer.</p>
+    <div class="textolegal">
+      <span class="fonte art">Lei 15.210/2013, art. 1º</span>
+      A qualificação como Organização Social das
+      <button class="termo" type="button" aria-pressed="false" data-termo="privado">pessoas jurídicas de direito privado</button>
+      <button class="termo" type="button" aria-pressed="false" data-termo="fins">sem fins econômicos</button>
+      que atuem na prestação de
+      <button class="termo" type="button" aria-pressed="false" data-termo="saude">serviços públicos não exclusivos na área da saúde</button>,
+      com vistas à celebração de
+      <button class="termo" type="button" aria-pressed="false" data-termo="contrato">contratos de gestão</button>,
+      será regida exclusivamente por esta Lei.
+    </div>
+    <div class="nota" id="nota-termo" aria-live="polite">
+      <b>Comece pelo primeiro trecho.</b>
+      <span class="dica">Cada explicação mostra também onde a regra está na norma.</span>
+    </div>
+  </section>
+
+  <!-- Parte 2 -->
+  <section class="secao" aria-labelledby="p2">
+    <span class="rotulo">Parte 2 de 5 · O estatuto</span>
+    <h2 id="p2">Monte o estatuto do Vida Plena</h2>
+    <p>Para virar OSS, o estatuto da entidade precisa trazer algumas regras. A Lei lista sete. Marque as cláusulas que <b>precisam</b> estar no estatuto. Três delas são pegadinhas.</p>
+    <ul class="clausulas" id="clausulas"></ul>
+    <div class="acoes">
+      <button class="btn" type="button" id="conferir">Conferir estatuto</button>
+      <button class="btn sec" type="button" id="limpar" hidden>Tentar de novo</button>
+      <span class="resultado" id="res-estatuto" aria-live="polite"></span>
+    </div>
+  </section>
+
+  <!-- Parte 3 -->
+  <section class="secao" aria-labelledby="p3">
+    <span class="rotulo">Parte 3 de 5 · Por dentro da OSS</span>
+    <h2 id="p3">Três órgãos, três papéis</h2>
+    <p>A estrutura mínima de toda OSS tem três órgãos <span class="art">Lei, art. 2º, III</span>. Ninguém pode ocupar mais de um deles ao mesmo tempo <span class="art dec">Decreto, art. 17</span>. Escolha um órgão.</p>
+    <div class="orgaos" role="tablist" aria-label="Órgãos da OSS">
+      <button class="orgao" role="tab" type="button" aria-selected="true" aria-controls="painel-orgao" data-orgao="deliberativo"><b>Deliberativo</b><small>Decide os rumos</small></button>
+      <button class="orgao" role="tab" type="button" aria-selected="false" aria-controls="painel-orgao" data-orgao="fiscalizacao"><b>Fiscalização</b><small>Confere as contas</small></button>
+      <button class="orgao" role="tab" type="button" aria-selected="false" aria-controls="painel-orgao" data-orgao="executivo"><b>Executivo</b><small>Faz acontecer</small></button>
+    </div>
+    <div class="painel" id="painel-orgao" role="tabpanel" aria-live="polite"></div>
+  </section>
+
+  <!-- Parte 4 -->
+  <section class="secao" aria-labelledby="p4">
+    <span class="rotulo">Parte 4 de 5 · Título e contrato</span>
+    <h2 id="p4">Ser OSS não é o mesmo que ter contrato</h2>
+    <div class="fala decreto">
+      <div class="avatar" aria-hidden="true">D</div>
+      <div class="balao"><b class="nome">O Decreto</b><span>Deixo isso escrito: ser qualificada como OSS <b>não dá</b> à entidade o direito de celebrar contrato de gestão <span class="art dec">Decreto, art. 8º</span>.</span></div>
+    </div>
+    <div class="comparativo">
+      <div class="coluna">
+        <h3>O título de OSS</h3>
+        <ul>
+          <li>É uma <mark>qualificação</mark> dada pelo Estado, por decreto <span class="art">Lei, art. 3º, §2º</span>.</li>
+          <li>Torna a entidade de <mark>interesse social</mark> para todos os efeitos legais <span class="art">Lei, art. 21</span>.</li>
+          <li>Precisa ser renovado de tempos em tempos. Os detalhes estão no Bloco 2.</li>
+        </ul>
+      </div>
+      <div class="coluna">
+        <h3>O contrato de gestão</h3>
+        <ul>
+          <li>É o <mark>acordo</mark> entre o Estado, por meio da Secretaria de Saúde, e a OSS, para fomentar e executar atividades de saúde <span class="art">Lei, art. 6º</span>.</li>
+          <li>A <mark>SES supervisiona</mark> a execução <span class="art">Lei, art. 6º, parágrafo único</span>.</li>
+          <li>Só vem depois de uma <mark>seleção pública</mark> <span class="art">Lei, art. 7º</span>. Isso é o Bloco 3.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="fala lei">
+      <div class="avatar" aria-hidden="true">L</div>
+      <div class="balao"><b class="nome">A Lei</b><span>E mais um detalhe: quem a OSS contrata para trabalhar <b>não</b> passa a ter vínculo de emprego com o Estado <span class="art">Lei, art. 27</span>.</span></div>
+    </div>
+  </section>
+
+  <!-- Parte 5 -->
+  <section class="secao" aria-labelledby="p5">
+    <span class="rotulo">Parte 5 de 5 · Aquecimento</span>
+    <h2 id="p5">Mito ou verdade?</h2>
+    <p>Antes do questionário, vire as cartas. Estas não valem nota.</p>
+    <div class="cartas" id="cartas"></div>
+  </section>
+
+  <!-- Questionário -->
+  <section class="secao" aria-labelledby="pq">
+    <span class="rotulo">Questionário do Bloco 1</span>
+    <h2 id="pq">Hora de testar</h2>
+    <p>As perguntas e as alternativas mudam de ordem a cada tentativa. Se errar, você vê o porquê e o artigo da norma.</p>
+    <div class="quiz" id="quiz" aria-live="polite"></div>
+  </section>
+
+  <footer class="rodape">
+    <span><b>Fontes:</b> Lei Estadual nº 15.210/2013; Decreto Estadual nº 58.200/2025.</span>
+    <span><b>Norma vigente em:</b> data a confirmar na revisão final.</span>
+    <span>Versão de demonstração para revisão. Nesta prévia, as respostas não são gravadas.</span>
+  </footer>
+</main>
+<script src="config.js"></script>
+<script src="cliente.js"></script>
+<script>
+(function () {
+  "use strict";
+
+  function embaralhar(lista) {
+    var a = lista.slice();
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+  function esc(s) {
+    return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
+
+  /* ---------- Parte 1: termos da definição ---------- */
+  var termos = {
+    privado: {
+      t: "Pessoa jurídica de direito privado",
+      x: "A OSS não é órgão público nem autarquia. É uma entidade criada por particulares, como uma associação ou uma fundação.",
+      a: '<span class="art">Lei, art. 1º</span>'
+    },
+    fins: {
+      t: "Sem fins econômicos",
+      x: "A OSS pode terminar o ano com sobra de dinheiro, mas não pode dividi-la entre sócios, associados, conselheiros, diretores ou doadores. A sobra volta para as próprias atividades. O Decreto lembra que isso vale também para os rendimentos de aplicações financeiras ligados ao contrato.",
+      a: '<span class="art">Lei, art. 2º, II</span> <span class="art dec">Decreto, art. 2º, II</span>'
+    },
+    saude: {
+      t: "Serviços públicos não exclusivos na área da saúde",
+      x: "São serviços que o Estado presta, mas que particulares também podem prestar. Na saúde, a Lei diz o que entra: assistência hospitalar e ambulatorial gratuita, além de ensino e pesquisa. O Decreto exige que a saúde seja a atividade principal da entidade.",
+      a: '<span class="art">Lei, art. 1º, parágrafo único</span> <span class="art dec">Decreto, art. 1º</span>'
+    },
+    contrato: {
+      t: "Contratos de gestão",
+      x: "É para isso que a qualificação existe: permitir que a entidade possa celebrar um contrato de gestão com o Estado. Mas atenção: possibilidade não é garantia. A Parte 4 explica.",
+      a: '<span class="art">Lei, art. 6º</span>'
+    }
+  };
+  var nota = document.getElementById("nota-termo");
+  var botoesTermo = document.querySelectorAll(".termo");
+  botoesTermo.forEach(function (b) {
+    b.addEventListener("click", function () {
+      botoesTermo.forEach(function (o) { o.setAttribute("aria-pressed", "false"); });
+      b.setAttribute("aria-pressed", "true");
+      var d = termos[b.dataset.termo];
+      nota.innerHTML = "<b>" + d.t + "</b><span>" + d.x + "</span><span>" + d.a + "</span>";
+    });
+  });
+
+  /* ---------- Parte 2: estatuto ---------- */
+  var clausulas = [
+    { c: "Objetivos de natureza social, respeitando os princípios do SUS.", ok: true, p: "Exigido pelo art. 2º, I." },
+    { c: "Sem finalidade lucrativa: excedentes financeiros são reinvestidos nas próprias atividades.", ok: true, p: "Exigido pelo art. 2º, II." },
+    { c: "Estrutura com órgão deliberativo, órgão de fiscalização e órgão executivo.", ok: true, p: "Exigido pelo art. 2º, III." },
+    { c: "Proibição de distribuir bens ou parte do patrimônio, inclusive na saída de associados ou diretores.", ok: true, p: "Exigido pelo art. 2º, IV." },
+    { c: "Se a entidade for extinta ou desqualificada, o patrimônio vai para o Estado ou para outra OSS de saúde, na proporção dos recursos alocados pelo Estado.", ok: true, p: "Exigido pelo art. 2º, V." },
+    { c: "Publicação anual do relatório financeiro e do relatório de execução do contrato no Diário Oficial e no site da entidade.", ok: true, p: "Exigido pelo art. 2º, VI." },
+    { c: "No caso de associação civil, aceitação de novos associados, na forma do estatuto.", ok: true, p: "Exigido pelo art. 2º, VII." },
+    { c: "Divisão anual de parte do excedente entre os diretores, como prêmio por desempenho.", ok: false, p: "Pegadinha. O art. 2º, II proíbe distribuir excedentes entre diretores." },
+    { c: "Garantia de contrato de gestão com a SES enquanto o título de OSS estiver válido.", ok: false, p: "Pegadinha. O título não garante contrato (Decreto, art. 8º)." },
+    { c: "Devolução do patrimônio aos fundadores se a entidade for extinta.", ok: false, p: "Pegadinha. O art. 2º, V manda o patrimônio para o Estado ou para outra OSS de saúde." }
+  ];
+  var ulC = document.getElementById("clausulas");
+  var btnConferir = document.getElementById("conferir");
+  var btnLimpar = document.getElementById("limpar");
+  var resEst = document.getElementById("res-estatuto");
+
+  function montarEstatuto() {
+    ulC.innerHTML = "";
+    embaralhar(clausulas).forEach(function (cl, i) {
+      var li = document.createElement("li");
+      li.className = "clausula";
+      li.dataset.ok = cl.ok ? "1" : "0";
+      li.innerHTML = '<label><input type="checkbox" id="cl-' + i + '"><span>' + esc(cl.c) +
+        '</span><span class="porque" hidden>' + esc(cl.p) + "</span></label>";
+      ulC.appendChild(li);
+    });
+    resEst.textContent = "";
+    btnConferir.hidden = false;
+    btnLimpar.hidden = true;
+  }
+  btnConferir.addEventListener("click", function () {
+    var acertos = 0;
+    ulC.querySelectorAll(".clausula").forEach(function (li) {
+      var marcado = li.querySelector("input").checked;
+      var deve = li.dataset.ok === "1";
+      var certo = marcado === deve;
+      if (certo) acertos++;
+      li.classList.add(certo ? "certo" : "errado");
+      li.querySelector("input").disabled = true;
+      li.querySelector(".porque").hidden = false;
+    });
+    resEst.textContent = acertos === clausulas.length
+      ? "Estatuto aprovado: 10 de 10."
+      : acertos + " de " + clausulas.length + " cláusulas certas. Veja as marcadas em vermelho.";
+    btnConferir.hidden = true;
+    btnLimpar.hidden = false;
+  });
+  btnLimpar.addEventListener("click", montarEstatuto);
+  montarEstatuto();
+
+  /* ---------- Parte 3: órgãos ---------- */
+  var orgaos = {
+    deliberativo: {
+      faz: [
+        "Define o âmbito, os objetivos e as diretrizes da entidade.",
+        "Aprova o orçamento, o programa de investimentos e a proposta de trabalho para o contrato.",
+        "Fiscaliza o cumprimento das metas do contrato de gestão.",
+        "Aprova as regras de compras, contratações e seleção de pessoal."
+      ],
+      art: '<span class="art">Lei, art. 5º</span>',
+      pago: false,
+      pagoTxt: "Não pode ser remunerado com recursos do contrato.",
+      pagoArt: '<span class="art">Lei, art. 5º, §1º</span> <span class="art dec">Decreto, art. 18</span>'
+    },
+    fiscalizacao: {
+      faz: [
+        "Examina e dá parecer sobre os balancetes.",
+        "Supervisiona a execução financeira e orçamentária, podendo examinar livros e documentos.",
+        "Dá parecer sobre relatórios gerenciais e contas anuais.",
+        "Comunica de imediato ao órgão deliberativo qualquer irregularidade que encontrar."
+      ],
+      art: '<span class="art dec">Decreto, art. 16</span>',
+      pago: false,
+      pagoTxt: "Não pode ser remunerado com recursos do contrato.",
+      pagoArt: '<span class="art dec">Decreto, art. 18</span>'
+    },
+    executivo: {
+      faz: [
+        "Dirige a entidade e executa o que o órgão deliberativo decidiu.",
+        "Faz a gestão administrativa e financeira da OSS.",
+        "Garante que os serviços sigam as normas legais.",
+        "Se a OSS gere mais de uma unidade, pode ter um Núcleo de Administração Central."
+      ],
+      art: '<span class="art dec">Decreto, art. 15</span>',
+      pago: true,
+      pagoTxt: "Pode ser remunerado com recursos do contrato, como custo indireto e de forma proporcional.",
+      pagoArt: '<span class="art dec">Decreto, art. 18, parágrafo único</span>'
+    }
+  };
+  var painel = document.getElementById("painel-orgao");
+  var abas = document.querySelectorAll(".orgao");
+  function mostrarOrgao(chave) {
+    var o = orgaos[chave];
+    abas.forEach(function (a) { a.setAttribute("aria-selected", a.dataset.orgao === chave ? "true" : "false"); });
+    painel.innerHTML =
+      "<span>" + o.art + "</span><ul>" + o.faz.map(function (f) { return "<li>" + f + "</li>"; }).join("") + "</ul>" +
+      '<span class="rotulo">Pode ser pago com dinheiro do contrato?</span>' +
+      '<span class="selo ' + (o.pago ? "sim" : "nao") + '">' + (o.pago ? "Sim, com condições" : "Não") + "</span>" +
+      "<span>" + o.pagoTxt + " " + o.pagoArt + "</span>";
+  }
+  abas.forEach(function (a) { a.addEventListener("click", function () { mostrarOrgao(a.dataset.orgao); }); });
+  mostrarOrgao("deliberativo");
+
+  /* ---------- Parte 5: mito ou verdade ---------- */
+  var cartas = [
+    { f: "A OSS é um órgão do governo do Estado.", v: false, e: "Ela é uma entidade privada sem fins econômicos que recebe um título do Estado.", a: '<span class="art">Lei, art. 1º</span>' },
+    { f: "A mesma pessoa pode ser diretora executiva e membro do órgão de fiscalização da OSS.", v: false, e: "As funções dos três órgãos são incompatíveis entre si.", a: '<span class="art dec">Decreto, art. 17</span>' },
+    { f: "A OSS precisa publicar todo ano o relatório financeiro e o de execução do contrato.", v: true, e: "No Diário Oficial do Estado e no próprio site.", a: '<span class="art">Lei, art. 2º, VI</span>' },
+    { f: "A qualificação como OSS é regida, em Pernambuco, por várias leis ao mesmo tempo.", v: false, e: "Para OSS de saúde, a qualificação é regida exclusivamente pela Lei 15.210/2013.", a: '<span class="art">Lei, art. 1º</span>' }
+  ];
+  var divCartas = document.getElementById("cartas");
+  cartas.forEach(function (c, i) {
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "carta"; b.id = "carta-" + i;
+    b.setAttribute("aria-pressed", "false");
+    b.innerHTML =
+      '<span class="carta-in">' +
+        '<span class="face"><span class="rotulo">Carta ' + (i + 1) + '</span><span>' + c.f + '</span><span class="pede">Toque para virar</span></span>' +
+        '<span class="face verso" aria-hidden="true"><span class="veredito ' + (c.v ? "verdade" : "mito") + '">' + (c.v ? "Verdade" : "Mito") + '</span><span>' + c.e + '</span><span>' + c.a + '</span></span>' +
+      '</span>';
+    b.addEventListener("click", function () {
+      var virada = b.getAttribute("aria-pressed") === "true";
+      b.setAttribute("aria-pressed", virada ? "false" : "true");
+      b.querySelector(".face").setAttribute("aria-hidden", virada ? "false" : "true");
+      b.querySelector(".verso").setAttribute("aria-hidden", virada ? "true" : "false");
+    });
+    divCartas.appendChild(b);
+  });
+
+  /* ---------- Questionário ---------- */
+  var perguntas = [
+    {
+      q: "Qual destas características é obrigatória para uma entidade ser qualificada como OSS em Pernambuco?",
+      o: ["Ser pessoa jurídica de direito privado sem fins econômicos", "Ser uma autarquia ligada à Secretaria de Saúde", "Ter fins lucrativos limitados a 3% ao ano", "Ter sede no Recife"],
+      c: 0,
+      e: "A Lei define OSS como pessoa jurídica de direito privado sem fins econômicos que atua em serviços públicos não exclusivos de saúde. Não há exigência de sede no Recife, e autarquia é órgão público.",
+      a: '<span class="art">Lei, art. 1º</span>'
+    },
+    {
+      q: "O Instituto Vida Plena terminou o ano com sobra de dinheiro. O que o estatuto deve prever para essa sobra?",
+      o: ["Reinvestir nas próprias atividades da entidade", "Dividir entre os diretores", "Devolver aos doadores", "Pagar bônus ao órgão deliberativo"],
+      c: 0,
+      e: "Excedentes financeiros são obrigatoriamente reinvestidos nas atividades da entidade. É proibido distribuí-los a sócios, associados, conselheiros, diretores ou doadores.",
+      a: '<span class="art">Lei, art. 2º, II</span>'
+    },
+    {
+      q: "Quais órgãos formam a estrutura mínima de uma OSS?",
+      o: ["Deliberativo, de fiscalização e executivo", "Presidência, tesouraria e ouvidoria", "Assembleia geral e conselho fiscal, apenas", "Diretoria e comissão de licitação"],
+      c: 0,
+      e: "A Lei exige três órgãos: um deliberativo, um de fiscalização e um executivo, com atribuições definidas no estatuto.",
+      a: '<span class="art">Lei, art. 2º, III</span>'
+    },
+    {
+      q: "Um membro do órgão deliberativo da OSS pode receber remuneração paga com recursos do contrato de gestão?",
+      o: ["Não", "Sim, se aprovado em assembleia", "Sim, até o limite de 3% do contrato", "Sim, mas só em contratos de hospitais"],
+      c: 0,
+      e: "Participar do órgão deliberativo não é remunerado com recursos do contrato. O mesmo vale para o órgão de fiscalização. Só as funções diretivas do órgão executivo podem ser pagas, como custo indireto.",
+      a: '<span class="art">Lei, art. 5º, §1º</span> <span class="art dec">Decreto, art. 18</span>'
+    },
+    {
+      q: "O Vida Plena acabou de ser qualificado como OSS. Isso garante a ele um contrato de gestão com a SES?",
+      o: ["Não, a qualificação não dá direito a contrato", "Sim, automaticamente", "Sim, se for a única entidade qualificada", "Sim, por dois anos"],
+      c: 0,
+      e: "O Decreto é direto: o ato de qualificação não assegura o direito de celebrar contrato de gestão. O contrato depende de seleção pública.",
+      a: '<span class="art dec">Decreto, art. 8º</span> <span class="art">Lei, art. 7º</span>'
+    },
+    {
+      q: "Se o Vida Plena for extinto, para onde vai o patrimônio formado com recursos do contrato?",
+      o: ["Para o Estado ou para outra OSS de saúde, na proporção dos recursos alocados pelo Estado", "Para os associados, em partes iguais", "Para leilão público", "Para o município onde fica a unidade"],
+      c: 0,
+      e: "O estatuto deve prever a incorporação do patrimônio ao Estado ou a outra OSS qualificada na área da saúde, na proporção dos recursos e bens alocados pelo Estado.",
+      a: '<span class="art">Lei, art. 2º, V</span>'
+    }
+  ];
+  var quiz = document.getElementById("quiz");
+  var ordem, idx, acertos, letras = ["A", "B", "C", "D"];
+  var feedbackOk = ["Isso mesmo.", "Na mosca.", "Exato.", "Certíssimo.", "Muito bem.", "Correto."];
+  var feedbackErro = ["Quase.", "Não foi dessa vez.", "Vale rever esta.", "Ainda não."];
+
+  function iniciarQuiz() {
+    ordem = embaralhar(perguntas).map(function (p) {
+      var opts = p.o.map(function (txt, i) { return { txt: txt, certa: i === p.c }; });
+      return { q: p.q, opts: embaralhar(opts), e: p.e, a: p.a };
+    });
+    idx = 0; acertos = 0;
+    mostrarPergunta();
+  }
+  function mostrarPergunta() {
+    var p = ordem[idx];
+    quiz.innerHTML =
+      '<div class="quiz-topo"><span class="rotulo">Pergunta ' + (idx + 1) + ' de ' + ordem.length + '</span><span class="rotulo">Acertos: ' + acertos + '</span></div>' +
+      '<div class="barra"><span style="width:' + (idx / ordem.length * 100) + '%"></span></div>' +
+      '<h3>' + esc(p.q) + '</h3>' +
+      '<div class="opcoes">' + p.opts.map(function (o, i) {
+        return '<button class="opcao" type="button" id="op-' + idx + '-' + i + '" data-i="' + i + '"><span class="letra">' + letras[i] + '</span><span>' + esc(o.txt) + '</span></button>';
+      }).join("") + '</div><div id="fb"></div>';
+    quiz.querySelectorAll(".opcao").forEach(function (b) {
+      b.addEventListener("click", function () { responder(parseInt(b.dataset.i, 10)); });
+    });
+  }
+  function responder(i) {
+    var p = ordem[idx];
+    var certo = p.opts[i].certa;
+    if (certo) acertos++;
+    quiz.querySelectorAll(".opcao").forEach(function (b, j) {
+      b.disabled = true;
+      if (p.opts[j].certa) b.classList.add("correta");
+      else if (j === i) b.classList.add("marcada-errada");
+    });
+    var frase = certo ? feedbackOk[idx % feedbackOk.length] : feedbackErro[idx % feedbackErro.length];
+    var ultima = idx === ordem.length - 1;
+    document.getElementById("fb").innerHTML =
+      '<div class="explica ' + (certo ? "ok" : "erro") + '"><b class="v">' + frase + '</b><span>' + p.e + '</span><span>' + p.a + '</span></div>' +
+      '<div class="acoes" style="margin-top:0.8rem"><button class="btn" type="button" id="seguir">' + (ultima ? "Ver resultado" : "Próxima pergunta") + '</button></div>';
+    quiz.querySelector(".quiz-topo span:last-child").textContent = "Acertos: " + acertos;
+    var seguir = document.getElementById("seguir");
+    seguir.focus();
+    seguir.addEventListener("click", function () {
+      if (ultima) mostrarResultado(); else { idx++; mostrarPergunta(); }
+    });
+  }
+  function mostrarResultado() {
+    var pct = Math.round(acertos / ordem.length * 100);
+    var msg = acertos === ordem.length
+      ? "Nota máxima. O Vida Plena já sabe que tipo de entidade é. No Bloco 2, ele pede a qualificação."
+      : "Você decide se quer tentar de novo. As perguntas voltam em outra ordem.";
+    quiz.innerHTML =
+      '<span class="rotulo">Resultado do Bloco 1</span>' +
+      '<div class="barra"><span style="width:100%"></span></div>' +
+      '<div class="placar">' + acertos + '/' + ordem.length + '</div>' +
+      '<p><b>' + pct + '% de acertos.</b> ' + msg + '</p>' +
+      '<div class="acoes">' + (acertos < ordem.length ? '<button class="btn" type="button" id="refazer">Refazer questionário</button>' : '') + '</div>';
+    var r = document.getElementById("refazer");
+    if (r) r.addEventListener("click", iniciarQuiz);
+    if (window.PLAT) window.PLAT.registrar(acertos, ordem.length, quiz, "", function (res) { if (res && res.max && r) r.hidden = true; });
+  }
+  if (window.PLAT) window.PLAT.pronto(function () { if (!window.PLAT.jaMax(quiz)) iniciarQuiz(); }); else iniciarQuiz();
+})();
+</script>
+</body>
+</html>

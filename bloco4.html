@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Dinheiro público tem rastro</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Mono:wght@500&display=swap">
+<link rel="stylesheet" href="estilo.css">
+<link rel="stylesheet" href="cliente.css">
+
+
+</head>
+<body data-pagina="bloco4">
+<main class="pagina">
+
+  <header class="topo">
+    <ol class="trilha" aria-label="Blocos do curso">
+      <li>1 · O que é uma OSS</li>
+      <li>2 · Virando OSS</li>
+      <li>3 · Seleção e contrato</li>
+      <li class="atual" aria-current="step">4 · O dinheiro</li>
+      <li>5 · A avaliação</li>
+      <li>6 · Quando dá errado</li>
+    </ol>
+    <span class="rotulo">Do Edital ao Apito Final · Bloco 4</span>
+    <h1>Dinheiro público tem rastro</h1>
+    <div class="meta"><span>Cerca de 8 minutos</span><span>6 perguntas no final</span><span>Sem nota mínima</span></div>
+    <p>Contrato assinado, o dinheiro começa a chegar ao <b>Instituto Vida Plena</b>. Ele é público do primeiro ao último centavo, e por isso tem regras de onde fica, como sai e como aparece para todo mundo ver.</p>
+    <div class="fala lei">
+      <div class="avatar" aria-hidden="true">L</div>
+      <div class="balao"><b class="nome">A Lei 15.210/2013</b><span>Os recursos do contrato estão na Lei Orçamentária Anual, são liberados conforme o cronograma de desembolso do contrato e caem numa conta bancária específica <span class="art">Lei, art. 22, §§1º a 3º</span>.</span></div>
+    </div>
+  </header>
+
+  <!-- Parte 1 -->
+  <section class="secao" aria-labelledby="p1">
+    <span class="rotulo">Parte 1 de 5 · As contas</span>
+    <h2 id="p1">Três contas, três gavetas</h2>
+    <p>Em até <mark>30 dias corridos</mark> da assinatura, o Vida Plena abre contas separadas pela finalidade do dinheiro, no mesmo banco usado pelo Fundo Estadual de Saúde <span class="art dec">Decreto, art. 29</span>. Escolha uma conta.</p>
+    <div data-comp="abas" data-id="contas"></div>
+  </section>
+
+  <!-- Parte 2 -->
+  <section class="secao" aria-labelledby="p2">
+    <span class="rotulo">Parte 2 de 5 · O dia a dia</span>
+    <h2 id="p2">Pode ou não pode?</h2>
+    <p>O Decreto exige que cada movimentação possa ser rastreada, da origem ao destino <span class="art dec">Decreto, art. 30</span>. A diretoria do Vida Plena listou oito ideias. Marque só as que <b>podem</b> ser feitas.</p>
+    <div data-comp="checklist" data-id="pode"></div>
+  </section>
+
+  <!-- Parte 3 -->
+  <section class="secao" aria-labelledby="p3">
+    <span class="rotulo">Parte 3 de 5 · Custos indiretos e obras</span>
+    <h2 id="p3">O teto dos 3%</h2>
+    <p>A sede da OSS também tem custos para gerir o contrato: jurídico, contabilidade, RH, TI, compras. Esses <mark>custos indiretos</mark> vão discriminados na proposta, com memória de cálculo, até <mark>3% do valor do contrato</mark>, conforme o edital <span class="art">Lei, art. 10-A</span> <span class="art dec">Decreto, arts. 24 e 34</span>. Se outras fontes também pagam essa despesa, é preciso mostrar o rateio, sem pagar a mesma parcela duas vezes <span class="art">Lei, art. 10-A, §1º</span>.</p>
+    <div class="calc">
+      <div class="campos">
+        <div class="campo"><label for="c-valor">Valor do contrato (fictício, R$)</label><input type="number" id="c-valor" min="0" step="1000" value="24000000" inputmode="decimal"></div>
+        <div class="campo"><label for="c-pct">Percentual do edital (%)</label><input type="number" id="c-pct" min="0" max="3" step="0.1" value="3" inputmode="decimal"></div>
+        <div class="campo"><label for="c-ind">Custos indiretos propostos (R$)</label><input type="number" id="c-ind" min="0" step="1000" value="800000" inputmode="decimal"></div>
+      </div>
+      <div class="saidas" aria-live="polite">
+        <div class="saida"><span class="rotulo">Teto de custos indiretos</span><span class="valor" id="o-teto">–</span><span id="o-teto-txt"></span></div>
+        <div class="saida" id="o-caixa"><span class="rotulo">A proposta do Vida Plena</span><span class="valor" id="o-status">–</span><span id="o-status-txt"></span></div>
+      </div>
+      <p class="aviso">Valores fictícios. E atenção: se a SES acrescentar serviços ao contrato, os custos indiretos não sobem sozinhos. Qualquer impacto precisa estar comprovado em memória de cálculo <span class="art dec">Decreto, art. 34, parágrafo único</span>.</p>
+    </div>
+    <h3>E se precisar de obra ou equipamento?</h3>
+    <div class="comparativo">
+      <div class="coluna">
+        <h3>Regra: aprovação prévia</h3>
+        <ul>
+          <li>Obra no imóvel público ou compra de novo equipamento: o Vida Plena envia o projeto com planilhas.</li>
+          <li>A CTAI analisa e a <mark>autoridade máxima da SES</mark> aprova antes. <span class="art">Lei, art. 13, §1º</span></li>
+        </ul>
+      </div>
+      <div class="coluna">
+        <h3>Exceção: dispensa</h3>
+        <ul>
+          <li>Manutenção corretiva ou preventiva e equipamentos essenciais, que somados no ano não passem dos limites dos incisos I e II do art. 75 da Lei federal 14.133/2021. <span class="art dec">Decreto, art. 32</span></li>
+          <li>Esses valores são atualizados periodicamente, então confira o vigente antes de usar.</li>
+        </ul>
+      </div>
+    </div>
+    <p>O que for comprado com dinheiro do contrato é inventariado e <mark>tombado no patrimônio do Estado</mark>. E doação para a UPA tem o Estado de Pernambuco como donatário <span class="art dec">Decreto, art. 33</span>.</p>
+  </section>
+
+  <!-- Parte 4 -->
+  <section class="secao" aria-labelledby="p4">
+    <span class="rotulo">Parte 4 de 5 · Prestar contas</span>
+    <h2 id="p4">Tudo na vitrine, com data marcada</h2>
+    <div class="fichas">
+      <div class="ficha"><span class="num">Todo mês</span><span>Prestação de contas dos gastos e receitas, com demonstrativos e certidões.</span><span class="art">Lei, art. 14, I</span></div>
+      <div class="ficha"><span class="num">Todo trimestre</span><span>Relatório comparando metas e resultados. É o assunto do Bloco 5.</span><span class="art">Lei, art. 14, II</span></div>
+      <div class="ficha"><span class="num">Todo ano</span><span>Prestação de contas anual, para a SES e o TCE, publicada no Diário Oficial.</span><span class="art">Lei, art. 14, III e §§2º e 3º</span></div>
+      <div class="ficha"><span class="num">5 anos</span><span>de guarda dos comprovantes, contados da aprovação das contas.</span><span class="art">Lei, art. 14, §1º</span></div>
+    </div>
+    <p>Além disso, uma lista de documentos de cada unidade vai para o portal de transparência da OSS e para o site da SES: estrutura e ocupantes dos cargos, serviços, bens, estatuto, decreto de qualificação, contrato e aditivos, regulamentos, relatórios e até os <mark>extratos bancários mensais em CSV e PDF</mark> <span class="art dec">Decreto, art. 40</span>. As versões antigas ficam publicadas como histórico <span class="art dec">Decreto, art. 41, parágrafo único</span>. Descubra o prazo.</p>
+    <div class="calc">
+      <div class="campos">
+        <div class="campo"><label for="t-mes">Mês de competência</label>
+          <select id="t-mes">
+            <option value="0">Janeiro</option><option value="1">Fevereiro</option><option value="2">Março</option><option value="3" selected>Abril</option>
+            <option value="4">Maio</option><option value="5">Junho</option><option value="6">Julho</option><option value="7">Agosto</option>
+            <option value="8">Setembro</option><option value="9">Outubro</option><option value="10">Novembro</option><option value="11">Dezembro</option>
+          </select>
+        </div>
+        <div class="campo"><label for="t-ano">Ano</label><input type="number" id="t-ano" min="2025" max="2040" value="2026" inputmode="numeric"></div>
+      </div>
+      <div class="saidas" aria-live="polite">
+        <div class="saida dec"><span class="rotulo">Documentos do mês</span><span class="valor" id="t-mensal">–</span><span>Dia 15 do 2º mês seguinte <span class="art dec">art. 41, I</span></span></div>
+        <div class="saida dec"><span class="rotulo">Prestação de contas anual</span><span class="valor" id="t-anual">–</span><span>30 de março do ano seguinte <span class="art dec">art. 41, II</span></span></div>
+      </div>
+      <p class="aviso">Se o dia cair em fim de semana, o prazo passa ao dia útil seguinte. Esta simulação não considera feriados.</p>
+    </div>
+    <details class="saiba">
+      <summary>Saiba mais (não cai no questionário)</summary>
+      <div class="corpo">
+        <p><b>Provisão trabalhista em dois pedaços.</b> A Portaria SES/PE nº 091/2026 divide a provisão em <b>corrente</b>, 25,19% sobre a base de cálculo, gerida pela OSS em conta exclusiva para férias, 13º e rescisões do dia a dia, e <b>futura</b>, 9,08%, retida pela SES para o encerramento do contrato. A base de cálculo é a média da despesa do ordenado executado no exercício anterior de cada unidade.</p>
+        <p><b>Dados pessoais.</b> Ao tratar dados pessoais em nome da SES, a OSS é operadora e segue a Política de Proteção de Dados Pessoais Local, incluindo avisar a SES imediatamente sobre qualquer incidente de segurança <span class="art dec">Decreto, art. 42</span>.</p>
+        <p><b>Integridade.</b> A OSS é obrigada a implantar o Programa de Integridade da Lei estadual nº 16.722/2019 <span class="art dec">Decreto, art. 43</span>.</p>
+      </div>
+    </details>
+  </section>
+
+  <!-- Parte 5 -->
+  <section class="secao" aria-labelledby="p5">
+    <span class="rotulo">Parte 5 de 5 · Aquecimento</span>
+    <h2 id="p5">Mito ou verdade?</h2>
+    <p>Antes do questionário, vire as cartas. Estas não valem nota.</p>
+    <div data-comp="cartas" data-id="mitos"></div>
+  </section>
+
+
+  <section class="secao" aria-labelledby="pq">
+    <span class="rotulo">Questionário do Bloco 4</span>
+    <h2 id="pq">Hora de testar</h2>
+    <p>As perguntas e as alternativas mudam de ordem a cada tentativa. Se errar, você vê o porquê e o artigo da norma.</p>
+    <div data-comp="quiz"></div>
+  </section>
+
+  <footer class="rodape">
+    <span><b>Fontes:</b> Lei Estadual nº 15.210/2013; Decreto Estadual nº 58.200/2025.</span>
+    <span><b>Norma vigente em:</b> data a confirmar na revisão final.</span>
+    <span>Versão de demonstração para revisão. Nesta prévia, as respostas não são gravadas.</span>
+    <span><b>Próximo: Bloco 5 · Quem confere a lição de casa.</b></span>
+  </footer>
+</main>
+<script src="config.js"></script>
+<script src="cliente.js"></script>
+<script src="motor.js"></script>
+<script>
+(function () {
+  "use strict";
+  var L = M.L, D = M.D;
+
+  var BLOCO = {
+    abas: {
+      contas: {
+        rotulo: "Contas específicas do contrato",
+        itens: [
+          {
+            r: "Investimento", s: "Obras e equipamentos",
+            h: "<span>" + D("art. 29, I") + "</span><ul>" +
+               "<li>Recebe os recursos destinados a investimentos.</li>" +
+               "<li>O dinheiro segue rigorosamente essa destinação: nada de transferir ou usar para outra finalidade, salvo autorização prévia e expressa da SES.</li></ul>" +
+               '<span class="rotulo">Pode usar para pagar o custeio?</span><span class="selo nao">Não, sem autorização da SES</span><span>' + D("art. 29, §1º") + "</span>"
+          },
+          {
+            r: "Custeio", s: "O funcionamento da unidade",
+            h: "<span>" + D("art. 29, II") + "</span><ul>" +
+               "<li>Recebe os recursos do custeio operacional da unidade.</li>" +
+               "<li>Vale a mesma trava: sem uso cruzado com a conta de investimento, salvo autorização prévia e expressa da SES.</li>" +
+               "<li>Enquanto parado, o dinheiro deve ser aplicado, e o rendimento volta para o próprio contrato.</li></ul>" +
+               '<span class="rotulo">Rendimento de aplicação vira sobra livre da OSS?</span><span class="selo nao">Não</span><span>' + D("arts. 2º, II e 31") + "</span>"
+          },
+          {
+            r: "Provisionamento", s: "Direitos trabalhistas",
+            h: "<span>" + D("art. 29, III") + " " + L("art. 10, §4º") + "</span><ul>" +
+               "<li>Guarda valores para férias, 13º salário e verbas rescisórias dos trabalhadores do contrato.</li>" +
+               "<li>Uso exclusivo para isso.</li>" +
+               "<li>A CTAI reavalia o montante no trimestre seguinte. Rendimentos e excedentes voltam para a SES.</li>" +
+               "<li>No fim do contrato, o saldo entra na prestação de contas final.</li></ul>" +
+               '<span class="rotulo">Pode cobrir um aperto no custeio?</span><span class="selo nao">Não</span><span>' + D("art. 29, §§2º e 3º") + " " + L("art. 10, §7º") + "</span>"
+          }
+        ]
+      }
+    },
+
+    checklist: {
+      pode: {
+        botao: "Conferir",
+        perfeito: "8 de 8. A auditoria vai encontrar tudo em ordem.",
+        itens: [
+          { c: "Pagar um fornecedor por transferência bancária.", ok: true, p: "Pode. Transferências, cartões de débito e outros meios rastreáveis são o caminho (Decreto, art. 30, II)." },
+          { c: "Pagar um plantão extra em dinheiro vivo.", ok: false, p: "Não pode. Pagamentos em espécie são proibidos (Decreto, art. 30, II)." },
+          { c: "Usar dinheiro da conta de investimento para fechar a folha do mês, sem pedir à SES.", ok: false, p: "Não pode. Uso cruzado só com autorização prévia e expressa da SES (Decreto, art. 29, §1º)." },
+          { c: "Aplicar o dinheiro que ainda não foi usado e reverter o rendimento para o contrato.", ok: true, p: "Pode e deve. A aplicação é obrigatória, e o resultado vai só para o objeto do contrato (Decreto, art. 31)." },
+          { c: "Fazer pesquisa de preços com pelo menos 3 parâmetros válidos antes de comprar.", ok: true, p: "Pode e deve. É o mínimo do regulamento de compras (Decreto, art. 25, I)." },
+          { c: "Comprar insumos da empresa do irmão do diretor-presidente.", ok: false, p: "Não pode. É vedada relação comercial com empresas de parentes até o 3º grau de dirigentes com poder de decisão (Decreto, art. 25, III, b)." },
+          { c: "Contratar a filha do diretor-presidente para trabalhar na UPA.", ok: false, p: "Não pode. É vedada a contratação de parentes até o 3º grau de dirigentes com poder de decisão (Decreto, art. 26, III)." },
+          { c: "Aceitar a doação de um aparelho de ultrassom em nome do próprio Instituto.", ok: false, p: "Não pode. Doações para a unidade têm o Estado como donatário e o bem entra no patrimônio público (Decreto, art. 33, parágrafo único)." }
+        ]
+      }
+    },
+
+    cartas: {
+      mitos: [
+        { f: "O rendimento da aplicação financeira vira lucro livre da OSS.", v: false, e: "Os rendimentos ligados ao contrato voltam para o próprio contrato.", a: D("arts. 2º, II e 31") },
+        { f: "Uma doação para a UPA deve ter o Estado de Pernambuco como donatário.", v: true, e: "E o bem doado é incorporado ao patrimônio público estadual.", a: D("art. 33, parágrafo único") },
+        { f: "Se a SES acrescentar serviços ao contrato, os custos indiretos sobem automaticamente.", v: false, e: "Não há aumento automático. O impacto precisa estar comprovado em memória de cálculo.", a: D("art. 34, parágrafo único") },
+        { f: "Os comprovantes de gastos ficam guardados por 5 anos, contados da aprovação das contas.", v: true, e: "Em boa ordem, à disposição do controle interno e do Tribunal de Contas do Estado.", a: L("art. 14, §1º") }
+      ]
+    },
+
+    quiz: {
+      n: 4,
+      max: "Nota máxima. O dinheiro do Vida Plena está rastreado. No Bloco 5, alguém vai conferir se as metas foram cumpridas.",
+      perguntas: [
+        {
+          q: "Qual é o limite dos custos indiretos da Administração Central da OSS?",
+          o: ["Até 3% do valor do contrato, conforme o edital", "Até 10% do valor do contrato", "Até 3% do valor mensal da folha", "Não há limite, basta justificar"],
+          c: 0,
+          e: "Os custos indiretos vão discriminados na proposta, com memória de cálculo, até 3% do valor do contrato, conforme dispuser o edital.",
+          a: L("art. 10-A") + " " + D("art. 24, II")
+        },
+        {
+          q: "Quais contas específicas o Vida Plena precisa abrir para o contrato?",
+          o: ["Investimento, custeio operacional e provisionamento", "Apenas uma conta corrente", "Receitas e despesas", "Folha de pagamento e fornecedores"],
+          c: 0,
+          e: "São três contas segregadas por finalidade: investimentos, custeio operacional e o provisionamento de obrigações trabalhistas.",
+          a: D("art. 29")
+        },
+        {
+          q: "Em quanto tempo essas contas precisam ser abertas?",
+          o: ["Até 30 dias corridos da assinatura do contrato", "Antes da seleção", "Até 90 dias", "Até 10 dias úteis do primeiro repasse"],
+          c: 0,
+          e: "O prazo máximo é de 30 dias corridos a partir da assinatura, no mesmo banco usado pelo Fundo Estadual de Saúde.",
+          a: D("art. 29")
+        },
+        {
+          q: "O Vida Plena pode pagar despesas do contrato em dinheiro vivo?",
+          o: ["Não, pagamentos em espécie são proibidos", "Sim, até um valor pequeno por mês", "Sim, com recibo", "Sim, se a SES autorizar por e-mail"],
+          c: 0,
+          e: "Para garantir a rastreabilidade, todas as transações são feitas por transferência, cartão de débito ou outro meio rastreável. Espécie é proibido.",
+          a: D("art. 30, II")
+        },
+        {
+          q: "Até quando os documentos de transparência da competência de abril precisam estar publicados?",
+          o: ["Até 15 de junho, ou o dia útil seguinte", "Até 30 de abril", "Até 15 de maio", "Até 30 de março do ano seguinte"],
+          c: 0,
+          e: "O prazo é o dia 15 do segundo mês após a competência. Para abril: maio é o primeiro mês, junho é o segundo. O dia 30 de março vale só para a prestação de contas anual.",
+          a: D("art. 41")
+        },
+        {
+          q: "Por quanto tempo os comprovantes de aplicação dos recursos devem ficar arquivados?",
+          o: ["5 anos, contados da aprovação das contas", "2 anos, contados do fim do contrato", "10 anos, contados da assinatura", "Até o fim da vigência do contrato"],
+          c: 0,
+          e: "Os documentos ficam em arquivo, em boa ordem, à disposição do controle interno e do TCE, por 5 anos contados da aprovação das contas.",
+          a: L("art. 14, §1º")
+        }
+      ]
+    },
+
+    extra: function () {
+      var real = function (v) { return v.toLocaleString("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 }); };
+      var num = function (id) { var v = parseFloat(M.$(id).value); return isFinite(v) && v >= 0 ? v : null; };
+      function teto() {
+        var valor = num("c-valor"), pct = num("c-pct"), ind = num("c-ind");
+        var caixa = M.$("o-caixa");
+        if (valor === null || pct === null) {
+          M.$("o-teto").textContent = "–"; M.$("o-teto-txt").textContent = "Preencha o valor e o percentual.";
+          M.$("o-status").textContent = "–"; M.$("o-status-txt").textContent = ""; caixa.className = "saida";
+          return;
+        }
+        var pctUsado = Math.min(pct, 3);
+        var limite = valor * pctUsado / 100;
+        M.$("o-teto").textContent = real(limite);
+        M.$("o-teto-txt").textContent = pct > 3
+          ? "O edital não pode passar de 3%. Calculado com 3%."
+          : pctUsado.toLocaleString("pt-BR") + "% do valor do contrato.";
+        if (ind === null) { M.$("o-status").textContent = "–"; M.$("o-status-txt").textContent = "Informe os custos propostos."; caixa.className = "saida"; return; }
+        var pctInd = valor > 0 ? ind / valor * 100 : 0;
+        var dentro = ind <= limite;
+        M.$("o-status").textContent = dentro ? "Dentro do teto" : "Acima do teto";
+        M.$("o-status-txt").textContent = pctInd.toLocaleString("pt-BR", { maximumFractionDigits: 2 }) + "% do contrato" +
+          (dentro ? ". Falta mostrar a memória de cálculo." : ". Precisa cortar " + real(ind - limite) + ".");
+        caixa.className = "saida " + (dentro ? "bom" : "alerta");
+      }
+      ["c-valor", "c-pct", "c-ind"].forEach(function (id) { M.$(id).addEventListener("input", teto); });
+      teto();
+
+      var fmt = function (d) {
+        return ("0" + d.getDate()).slice(-2) + "/" + ("0" + (d.getMonth() + 1)).slice(-2) + "/" + d.getFullYear();
+      };
+      function diaUtil(d) {
+        while (d.getDay() === 0 || d.getDay() === 6) d.setDate(d.getDate() + 1);
+        return d;
+      }
+      function prazos() {
+        var mes = parseInt(M.$("t-mes").value, 10), ano = parseInt(M.$("t-ano").value, 10);
+        if (!isFinite(ano) || ano < 1900) { M.$("t-mensal").textContent = "–"; M.$("t-anual").textContent = "–"; return; }
+        M.$("t-mensal").textContent = fmt(diaUtil(new Date(ano, mes + 2, 15)));
+        M.$("t-anual").textContent = fmt(diaUtil(new Date(ano + 1, 2, 30)));
+      }
+      M.$("t-mes").addEventListener("change", prazos);
+      M.$("t-ano").addEventListener("input", prazos);
+      prazos();
+    }
+  };
+
+  M.iniciar(BLOCO);
+})();
+
+</script>
+</body>
+</html>

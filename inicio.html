@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Do Edital ao Apito Final</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Mono:wght@500&display=swap">
+<link rel="stylesheet" href="estilo.css">
+<link rel="stylesheet" href="cliente.css">
+
+
+</head>
+<body data-pagina="inicio">
+<main class="pagina">
+  <header class="topo">
+    <span class="rotulo">GGPCG · Capacitação da equipe</span>
+    <h1>Do Edital ao Apito Final</h1>
+    <p class="subtitulo">A vida de uma OSS em Pernambuco, contada pela Lei 15.210/2013 e pelo Decreto 58.200/2025.</p>
+    <p id="ola"></p>
+    <div class="meta" id="meta-janela"></div>
+  </header>
+
+  <div id="aviso-janela"></div>
+
+  <section class="secao" aria-labelledby="h-prog">
+    <span class="rotulo">Seu progresso</span>
+    <h2 id="h-prog">–</h2>
+    <div class="barra"><span id="barra-prog"></span></div>
+    <div class="saidas">
+      <div class="saida"><span class="rotulo">Média dos blocos</span><span class="valor" id="v-blocos">–</span><span>melhor nota de cada bloco</span></div>
+      <div class="saida dec"><span class="rotulo">Jogo final</span><span class="valor" id="v-jogo">–</span><span>melhor nota no jogo</span></div>
+      <div class="saida" id="caixa-final"><span class="rotulo">Nota final</span><span class="valor" id="v-final">–</span><span id="v-pesos"></span></div>
+    </div>
+  </section>
+
+  <section class="secao" aria-labelledby="h-etapas">
+    <span class="rotulo">Etapas</span>
+    <h2 id="h-etapas">Seis blocos e um jogo</h2>
+    <p>Siga na ordem que preferir. A trilha sugerida é do Bloco 1 ao jogo.</p>
+    <ol class="etapas" id="etapas"></ol>
+  </section>
+
+  <section class="secao" aria-labelledby="h-cert">
+    <span class="rotulo">Certificado</span>
+    <h2 id="h-cert">Certificado simbólico</h2>
+    <div id="cert"></div>
+  </section>
+
+  <section class="secao" aria-labelledby="h-como">
+    <span class="rotulo">Regras</span>
+    <h2 id="h-como">Como funciona</h2>
+    <ul class="lista">
+      <li>Cada bloco leva de 7 a 8 minutos e termina com 6 perguntas. As perguntas e as alternativas mudam de ordem a cada tentativa.</li>
+      <li>Não há nota mínima. Você pode refazer quantas vezes quiser até chegar à nota máxima. Vale sempre a sua <b>melhor</b> tentativa.</li>
+      <li>Ao fim dos seis blocos vem o jogo <b>Apito Final</b>, com nota de 0 a 100 e um modo tranquilo, sem pressa.</li>
+      <li>O gestor da GGPCG vê o desempenho e o número de tentativas para apoiar o desenvolvimento da equipe, nunca para punir.</li>
+      <li>Neste aparelho, sua entrada fica lembrada até o fim do curso. Em outro celular ou computador, é só pedir um novo código.</li>
+      <li>Quando o prazo termina, o curso fecha para todos, inclusive para ver notas e certificado. Termine antes do prazo.</li>
+    </ul>
+  </section>
+
+  <footer class="rodape">
+    <span><b>Fontes:</b> Lei Estadual nº 15.210/2013; Decreto Estadual nº 58.200/2025.</span>
+    <span id="rod-norma"></span>
+    <span><button class="link-sair" type="button" id="sair">Não é você? Sair deste aparelho</button></span>
+  </footer>
+</main>
+
+<script src="config.js"></script>
+<script src="cliente.js"></script>
+<script>
+window.PLAT.pronto(function (D) {
+  "use strict";
+  function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+  var url = window.PLAT.url;
+  document.getElementById("sair").addEventListener("click", function () { window.PLAT.sair(); });
+  document.getElementById("ola").innerHTML = "Olá, <b>" + esc(D.nome) + "</b>.";
+  var j = D.janela;
+  function faltam(ms) {
+    var d = ms - Date.now();
+    if (d <= 0) return "prazo encerrado";
+    var dias = Math.floor(d / 86400000), horas = Math.floor(d % 86400000 / 3600000), min = Math.floor(d % 3600000 / 60000);
+    if (dias >= 1) return "faltam " + dias + (dias === 1 ? " dia" : " dias") + (horas ? " e " + horas + " h" : "");
+    if (horas >= 1) return "faltam " + horas + " h e " + min + " min";
+    return "faltam " + min + " min";
+  }
+  function meta() {
+    document.getElementById("meta-janela").innerHTML = "<span>Aberto até " + esc(j.fechamento) + "</span>" +
+      (j.fechamentoMs ? "<span><b>" + esc(faltam(j.fechamentoMs)) + "</b></span>" : "") + "<span>Cerca de 50 minutos no total</span>";
+  }
+  meta(); setInterval(meta, 60000);
+  if (j.depois) {
+    document.getElementById("aviso-janela").innerHTML = '<div class="banner fechado"><b>O curso foi encerrado em ' + esc(j.fechamento) + ".</b><span>Você ainda pode ver seus resultados e o certificado, se tiver concluído.</span></div>";
+  }
+  if (D.normaVigente) document.getElementById("rod-norma").innerHTML = "<b>Norma vigente em:</b> " + esc(D.normaVigente) + ".";
+
+  var feitos = 0;
+  var html = D.itens.map(function (it, i) {
+    var p = D.progresso[it.id];
+    var fez = p.tentativas > 0, max = fez && p.melhor >= p.total;
+    if (fez) feitos++;
+    var placar = it.id === "jogo" ? p.melhor + " de 100" : p.melhor + " de " + p.total;
+    var status = !fez ? "Ainda não feito · " + it.minutos + " min"
+      : (max ? "Nota máxima · " : "Melhor nota: " + placar + " · ") + p.tentativas + (p.tentativas === 1 ? " tentativa" : " tentativas");
+    var rotulo = !fez ? "Começar" : (max ? "Rever" : "Tentar de novo");
+    var link = j.depois ? "" : '<a class="btn' + (fez ? " sec" : "") + '" href="' + esc(url(it.id)) + '" target="_top">' + rotulo + "</a>";
+    return '<li class="etapa' + (fez ? " feita" : "") + (max ? " max" : "") + '"><span class="n" aria-hidden="true">' + (it.id === "jogo" ? "J" : i + 1) +
+      '</span><span class="info"><b>' + esc(it.nome) + "</b><small>" + esc(status) + "</small></span>" + link + "</li>";
+  }).join("");
+  document.getElementById("etapas").innerHTML = html;
+
+  var total = D.itens.length;
+  document.getElementById("h-prog").textContent = feitos + " de " + total + " etapas feitas";
+  document.getElementById("barra-prog").style.width = Math.round(feitos / total * 100) + "%";
+  document.getElementById("v-blocos").textContent = D.notas.mediaBlocos === null ? "–" : D.notas.mediaBlocos;
+  document.getElementById("v-jogo").textContent = D.notas.jogo === null ? "–" : D.notas.jogo;
+  document.getElementById("v-final").textContent = D.notas.final;
+  document.getElementById("v-pesos").textContent = D.pesos.blocos + "% blocos + " + D.pesos.jogo + "% jogo" + (D.completo ? "" : " · parcial");
+
+  var cert = document.getElementById("cert");
+  if (D.completo) {
+    cert.innerHTML = '<div class="banner"><b>Liberado.</b><span>Você fez todos os blocos e o jogo. Salve ou imprima antes do fim do prazo: depois o curso fecha.</span><div class="acoes"><a class="btn" href="' + esc(url("certificado")) + '" target="_top">Ver certificado</a></div></div>';
+  } else {
+    cert.innerHTML = "<p>Faça pelo menos uma tentativa em cada bloco e no jogo para liberar o certificado. Ele é simbólico e não tem validade acadêmica.</p>";
+  }
+});
+</script>
+
+</body>
+</html>

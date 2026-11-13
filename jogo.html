@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Apito Final</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Mono:wght@500&display=swap">
+<link rel="stylesheet" href="estilo.css">
+<link rel="stylesheet" href="cliente.css">
+<link rel="stylesheet" href="jogo.css">
+
+</head>
+<body data-pagina="jogo">
+<main class="pagina">
+  <header class="topo">
+    <ol class="trilha" aria-label="Etapas do curso">
+      <li>1 · O que é uma OSS</li>
+      <li>2 · Virando OSS</li>
+      <li>3 · Seleção e contrato</li>
+      <li>4 · O dinheiro</li>
+      <li>5 · A avaliação</li>
+      <li>6 · Quando dá errado</li>
+      <li class="atual" aria-current="step">Jogo final</li>
+    </ol>
+    <span class="rotulo">Do Edital ao Apito Final · Jogo final</span>
+    <h1>Apito Final</h1>
+    <div class="meta"><span>Cerca de 5 minutos</span><span>6 fases</span><span>Nota de 0 a 100</span></div>
+    <p>Seis fases, uma para cada assunto do curso. Você conduz a pasta do <b>Instituto Vida Plena</b> pelas três faixas do campo: pegue as cartas que a norma pede e desvie das que ela não aceita. Errou? O jogo para e mostra o porquê e o artigo.</p>
+  </header>
+
+  <div id="jogo-bloqueio"></div>
+
+  <section class="jogo" id="area-jogo" aria-label="Jogo Apito Final">
+    <div class="hud" aria-live="off">
+      <div><span class="rotulo">Fase</span><b id="hud-fase">–</b></div>
+      <div><span class="rotulo">Pontos</span><b id="hud-pts">0</b></div>
+      <div><span class="rotulo">Combo</span><b id="hud-combo">–</b></div>
+      <div><span class="rotulo">Progresso</span><b id="hud-prog">–</b></div>
+    </div>
+    <div class="palco" id="palco">
+      <canvas id="campo" tabindex="0" role="img" aria-label="Campo do jogo: três faixas, cartas descendo e a pasta do Vida Plena embaixo"></canvas>
+      <div class="aviso" id="aviso" role="status" aria-live="polite"></div>
+
+      <div class="tela" id="tela-intro">
+        <span class="rotulo">Como jogar</span>
+        <h2>Pegue o que a norma pede</h2>
+        <ul>
+          <li>Mude de faixa com as setas ← →, deslizando o dedo ou tocando nas laterais do campo.</li>
+          <li>Para pegar uma carta, esteja na faixa dela quando ela chegar à pasta. Para desviar, saia da frente.</li>
+          <li>Acertos seguidos multiplicam os pontos. A nota vai de 0 a 100: cartas certas contam, erros descontam meio ponto.</li>
+        </ul>
+        <div class="modos">
+          <button class="modo" type="button" id="ti-partida"><b>Partida</b><span>As cartas descem sozinhas e aceleram a cada fase.</span></button>
+          <button class="modo" type="button" id="ti-tranquilo"><b>Modo tranquilo</b><span>Sem pressa: o jogo para antes de cada lance e espera você tocar em Seguir.</span></button>
+        </div>
+      </div>
+
+      <div class="tela" id="tela-fase" hidden>
+        <span class="rotulo" id="tf-num"></span>
+        <h2 id="tf-titulo"></h2>
+        <p id="tf-regra"></p>
+        <button class="btn claro" type="button" id="tf-jogar">Jogar fase</button>
+      </div>
+
+      <div class="tela" id="tela-erro" hidden role="alertdialog" aria-modal="true" aria-labelledby="te-titulo" aria-describedby="te-texto">
+        <span class="rotulo" id="te-tipo"></span>
+        <h2 id="te-titulo"></h2>
+        <p id="te-texto"></p>
+        <button class="btn claro" type="button" id="te-seguir">Entendi, continuar</button>
+        <span class="te-dica">O jogo fica parado até você continuar.</span>
+      </div>
+
+      <div class="tela" id="tela-pausa" hidden>
+        <span class="rotulo">Pausa</span>
+        <h2>Jogo pausado</h2>
+        <div class="acoes">
+          <button class="btn claro" type="button" id="tp-voltar">Continuar</button>
+          <button class="btn claro sec" type="button" id="tp-sair">Recomeçar do início</button>
+        </div>
+      </div>
+    </div>
+    <div class="controles">
+      <button class="seta" type="button" id="b-esq" aria-label="Mover para a faixa da esquerda">◀</button>
+      <div class="meio">
+        <button class="btn" type="button" id="b-seguir" hidden>Seguir</button>
+        <button class="btn sec" type="button" id="b-pausa" hidden>Pausar</button>
+      </div>
+      <button class="seta" type="button" id="b-dir" aria-label="Mover para a faixa da direita">▶</button>
+    </div>
+    <p class="dica-teclas">Teclado: ← → ou A e D para mudar de faixa, espaço para Seguir no modo tranquilo, P ou Esc para pausar.</p>
+  </section>
+
+  <section class="secao fim" id="fim" hidden aria-labelledby="fim-titulo">
+    <span class="rotulo">Apito final</span>
+    <h2 id="fim-titulo" tabindex="-1">Fim de jogo</h2>
+    <div class="fim-placar"><span class="placar" id="fim-nota">0</span><span class="rotulo">de 100</span></div>
+    <p id="fim-resumo"></p>
+    <p id="fim-msg"></p>
+    <p class="status-envio" id="fim-status" aria-live="polite"></p>
+    <div class="tabela-rolagem">
+      <table>
+        <thead><tr><th>Fase</th><th>Certas</th><th>Erros</th></tr></thead>
+        <tbody id="fim-fases"></tbody>
+      </table>
+    </div>
+    <div id="fim-revisao-bloco" class="secao">
+      <h3>Para revisar</h3>
+      <ul class="revisao" id="fim-revisao"></ul>
+    </div>
+    <div class="acoes"><button class="btn" type="button" id="fim-novamente">Jogar de novo</button></div>
+  </section>
+
+  <footer class="rodape">
+    <span><b>Fontes:</b> Lei Estadual nº 15.210/2013; Decreto Estadual nº 58.200/2025.</span>
+    <span><b>Norma vigente em:</b> data a confirmar na revisão final.</span>
+    <span>Versão de demonstração para revisão. Nesta prévia, a nota não é gravada.</span>
+  </footer>
+</main>
+<script src="config.js"></script>
+<script src="cliente.js"></script>
+<script>
+/* Apito Final: jogo de faixas. A pasta do Instituto Vida Plena pega cartas no campo. */
+(function () {
+  "use strict";
+
+  /* ================= Conteúdo das fases ================= */
+  var FASES = [
+    {
+      tipo: "coletar", titulo: "A pasta do pedido", bloco: "Bloco 2",
+      regra: "Pegue os documentos que vão no requerimento de qualificação. Desvie do que a norma não pede.",
+      bons: [
+        { t: "Estatuto registrado em cartório", p: "Documento exigido para a qualificação.", a: "Lei, art. 3º, I" },
+        { t: "Ata de eleição dos órgãos", p: "A ata de eleição ou nomeação dos órgãos deliberativo e executivo é exigida.", a: "Lei, art. 3º, II" },
+        { t: "Comprovante de CNPJ", p: "A inscrição no CNPJ é exigida.", a: "Lei, art. 3º, III" },
+        { t: "CND federal (Receita e PGFN)", p: "Faz parte da prova de regularidade fiscal.", a: "Decreto, art. 3º, §1º, I" },
+        { t: "Certidão do FGTS", p: "A certidão da Caixa comprova a regularidade com o FGTS.", a: "Decreto, art. 3º, §1º, II" },
+        { t: "CNDT trabalhista", p: "A certidão negativa de débitos trabalhistas é exigida.", a: "Decreto, art. 3º, §1º, IV" },
+        { t: "Atestado de 1 ano de experiência", p: "A experiência mínima em gestão de serviços de saúde é de 1 ano.", a: "Decreto, art. 3º, §2º" }
+      ],
+      maus: [
+        { t: "Alvará sanitário da UPA", p: "Alvará não está na lista de documentos do requerimento.", a: "Lei, art. 3º" },
+        { t: "5 anos de experiência", p: "Exagero: o mínimo exigido é 1 ano.", a: "Decreto, art. 3º, §2º" },
+        { t: "Carta de um deputado", p: "O pedido é técnico. A norma não pede recomendação.", a: "Lei, art. 3º" },
+        { t: "Contrato de gestão assinado", p: "O contrato vem depois, e o título não garante contrato.", a: "Decreto, art. 8º" },
+        { t: "Balanço com lucro distribuído", p: "OSS não distribui excedentes entre sócios, diretores ou doadores.", a: "Lei, art. 2º, II" }
+      ]
+    },
+    {
+      tipo: "ordem", titulo: "A seleção em ordem", bloco: "Bloco 3",
+      regra: "Pegue as etapas da seleção pública na ordem certa. Etapa fora de hora conta como erro.",
+      ref: "Decreto, art. 21",
+      passos: [
+        { t: "Termo de referência" },
+        { t: "Publicação do edital" },
+        { t: "Entrega de documentos e proposta" },
+        { t: "Habilitação" },
+        { t: "Julgamento das propostas" },
+        { t: "Homologação do resultado" }
+      ]
+    },
+    {
+      tipo: "coletar", titulo: "Cláusulas do contrato", bloco: "Bloco 3",
+      regra: "Pegue as cláusulas que a Lei exige no contrato de gestão. Desvie das que não poderiam estar lá.",
+      bons: [
+        { t: "Atendimento exclusivo ao SUS", p: "É cláusula essencial do contrato.", a: "Lei, art. 10, II" },
+        { t: "Metas e indicadores", p: "Metas, resultados e indicadores de desempenho são cláusulas essenciais.", a: "Lei, art. 10, III e IV" },
+        { t: "Parcela variável do repasse", p: "O repasse tem parcela variável, ligada ao desempenho.", a: "Lei, art. 10, V" },
+        { t: "Vigência de até 2 anos", p: "Renovável por períodos sucessivos até 10 anos.", a: "Lei, art. 10, X" },
+        { t: "Conta corrente exclusiva", p: "Os recursos do contrato ficam em conta exclusiva.", a: "Lei, art. 10, XVII" },
+        { t: "Sanções por inadimplemento", p: "As sanções precisam estar previstas no contrato.", a: "Lei, art. 10, XX" }
+      ],
+      maus: [
+        { t: "Renovação automática por 10 anos", p: "Cada período é de até 2 anos, com vantajosidade e metas atendidas.", a: "Lei, art. 10, X" },
+        { t: "Atender plano de saúde particular", p: "O atendimento é exclusivo aos usuários do SUS.", a: "Lei, art. 10, II" },
+        { t: "Repasse cheio sem olhar metas", p: "Os repasses ficam vinculados ao cumprimento das metas.", a: "Lei, art. 10, V e XVII" },
+        { t: "Ceder o contrato sem autorização", p: "A cessão sem autorização prévia do Poder Público é vedada.", a: "Lei, art. 10, XVI" }
+      ]
+    },
+    {
+      tipo: "coletar", titulo: "Dinheiro com rastro", bloco: "Bloco 4",
+      regra: "Pegue o que a OSS pode fazer com o dinheiro do contrato. Desvie do que é proibido.",
+      bons: [
+        { t: "Pagar por transferência", p: "Meios rastreáveis são o caminho.", a: "Decreto, art. 30, II" },
+        { t: "Aplicar recurso parado", p: "É obrigatório, e o rendimento volta para o contrato.", a: "Decreto, art. 31" },
+        { t: "Cotar com 3 parâmetros", p: "É o mínimo da pesquisa de preços.", a: "Decreto, art. 25, I" },
+        { t: "Doação em nome do Estado", p: "O donatário das doações para a unidade é o Estado.", a: "Decreto, art. 33, parágrafo único" },
+        { t: "Contas separadas por finalidade", p: "Investimento, custeio e provisionamento, cada um na sua conta.", a: "Decreto, art. 29" }
+      ],
+      maus: [
+        { t: "Pagar em dinheiro vivo", p: "Pagamento em espécie é proibido.", a: "Decreto, art. 30, II" },
+        { t: "Comprar da empresa do irmão do diretor", p: "É vedada relação comercial com parentes até o 3º grau de dirigentes.", a: "Decreto, art. 25, III" },
+        { t: "Custos indiretos de 5%", p: "O teto é de 3% do valor do contrato.", a: "Lei, art. 10-A" },
+        { t: "Verba de investimento pagando custeio", p: "Uso cruzado só com autorização prévia e expressa da SES.", a: "Decreto, art. 29, §1º" },
+        { t: "Rendimento vira lucro da OSS", p: "O rendimento é revertido ao objeto do contrato.", a: "Decreto, art. 31" }
+      ]
+    },
+    {
+      tipo: "coletar", titulo: "A regra das metas", bloco: "Bloco 5",
+      regra: "Pegue as regras verdadeiras sobre metas e avaliação. Desvie das falsas.",
+      bons: [
+        { t: "Piso de 85% no trimestre", p: "Abaixo disso, a CTAI notifica para compensar.", a: "Lei, art. 15-A" },
+        { t: "Compensar em 2 trimestres", p: "A compensação ocorre nos dois trimestres seguintes.", a: "Lei, art. 15-A" },
+        { t: "Excedente acima de 115%", p: "Produção excedente é a que passa de 115% do pactuado.", a: "Lei, art. 15-A, §1º" },
+        { t: "Excedente no mesmo indicador", p: "Compensar entre indicadores diferentes é vedado.", a: "Decreto, art. 37, §2º" },
+        { t: "CMA faz a análise definitiva", p: "A análise definitiva dos relatórios trimestrais é da CMA.", a: "Lei, art. 16" }
+      ],
+      maus: [
+        { t: "Urgência e emergência compensa", p: "Urgência e emergência fica fora da produção excedente: não tem compensação.", a: "Lei, art. 15-A, §1º" },
+        { t: "Meta qualitativa compensa", p: "Metas qualitativas não admitem compensação.", a: "Decreto, art. 38, parágrafo único" },
+        { t: "Compensar entre indicadores", p: "O excedente tem de ser do mesmo indicador.", a: "Decreto, art. 37, §2º" },
+        { t: "Excedente acima de 100%", p: "O excedente começa acima de 115%, não de 100%.", a: "Lei, art. 15-A, §1º" },
+        { t: "CTAI dá a palavra final", p: "A CTAI acompanha; a análise definitiva é da CMA.", a: "Lei, art. 16" }
+      ]
+    },
+    {
+      tipo: "ordem", titulo: "A escada das sanções", bloco: "Bloco 6",
+      regra: "Suba a escada: pegue as sanções da mais leve para a mais grave.",
+      ref: "Lei, art. 18",
+      passos: [
+        { t: "Aviso de correção" },
+        { t: "Advertência por escrito" },
+        { t: "Multa" },
+        { t: "Rescisão contratual" },
+        { t: "Desqualificação" }
+      ]
+    }
+  ];
+
+  var TOTAL_BONS = FASES.reduce(function (s, f) { return s + (f.tipo === "ordem" ? f.passos.length : f.bons.length); }, 0);
+  var TEMPO_TRAVESSIA = [10, 9.5, 9, 8.5, 8, 7.5]; // segundos para cruzar o campo, modo partida
+  var TEMPO_TRANQUILO = 8;
+
+  /* ================= Elementos ================= */
+  var $ = function (id) { return document.getElementById(id); };
+  var palco = $("palco"), cv = $("campo"), ctx = cv.getContext("2d");
+  var aviso = $("aviso");
+  var telaIntro = $("tela-intro"), telaFase = $("tela-fase"), telaPausa = $("tela-pausa"), telaErro = $("tela-erro");
+  var secJogo = $("area-jogo"), secFim = $("fim");
+  var bEsq = $("b-esq"), bDir = $("b-dir"), bSeguir = $("b-seguir"), bPausa = $("b-pausa");
+  var hudFase = $("hud-fase"), hudPts = $("hud-pts"), hudCombo = $("hud-combo"), hudProg = $("hud-prog");
+  var reduzMov = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* ================= Estado ================= */
+  var W = 360, H = 520, laneW = 120, tokW = 106, TOK_H = 62, playerY = 450, PLAYER_H = 46, resolveY = 473;
+  var E = null;
+
+  function embaralhar(l) {
+    var a = l.slice();
+    for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; }
+    return a;
+  }
+  function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+  function chip(a) { return a ? ' <span class="art' + (/^Decreto/.test(a) ? " dec" : "") + '">' + esc(a) + "</span>" : ""; }
+
+  function medir() {
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = Math.max(280, Math.round(palco.clientWidth));
+    H = Math.round(Math.min(Math.max(window.innerHeight * 0.62, 440), 620));
+    cv.style.height = H + "px";
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    laneW = W / 3; tokW = laneW - 12;
+    playerY = H - 76; resolveY = playerY + PLAYER_H / 2;
+    if (E) { E.player.x = laneX(E.player.lane); }
+    desenhar();
+  }
+  function laneX(l) { return laneW * l + laneW / 2; }
+
+  function novoJogo(modo) {
+    E = {
+      modo: modo, faseIdx: -1, fase: null, tokens: [], ondas: [], onda: 0, proxOndaY: 0,
+      player: { lane: 1, x: laneX(1) }, pontos: 0, combo: 0, stats: [], revisao: [],
+      rodando: false, pausado: false, esperando: false, liberadas: {}, ondaEsperando: -1,
+      particulas: [], flutuantes: [], tremor: 0, faixa: 0, ultimo: 0, terminado: false
+    };
+    proximaFase();
+  }
+
+  function proximaFase() {
+    E.faseIdx++;
+    if (E.faseIdx >= FASES.length) { fimDeJogo(); return; }
+    var f = FASES[E.faseIdx];
+    E.fase = f; E.tokens = []; E.onda = 0; E.liberadas = {}; E.esperando = false;
+    E.stats[E.faseIdx] = { titulo: f.titulo, acertos: 0, erros: 0, total: f.tipo === "ordem" ? f.passos.length : f.bons.length };
+    E.idxOrdem = 0; E.ondasOrdem = 0;
+    if (f.tipo === "coletar") E.ondas = montarOndasColetar(f);
+    E.velocidade = H / (E.modo === "tranquilo" ? TEMPO_TRANQUILO : TEMPO_TRAVESSIA[E.faseIdx]);
+    E.gap = TOK_H + H * 0.4;
+    E.ultimaOndaTopo = null;
+    atualizarHud();
+    $("tf-num").textContent = "Fase " + (E.faseIdx + 1) + " de " + FASES.length + " · " + f.bloco;
+    $("tf-titulo").textContent = f.titulo;
+    $("tf-regra").textContent = f.regra;
+    mostrarTela(telaFase);
+    $("tf-jogar").focus();
+  }
+
+  function montarOndasColetar(f) {
+    var bons = embaralhar(f.bons), maus = embaralhar(f.maus), mi = 0;
+    var ondas = bons.map(function (b) {
+      var o = [{ item: b, bom: true }];
+      if (Math.random() < 0.75) { o.push({ item: maus[mi % maus.length], bom: false }); mi++; }
+      return o;
+    });
+    for (var k = 0; k < 2; k++) {
+      var pos = 1 + Math.floor(Math.random() * ondas.length);
+      ondas.splice(pos, 0, [{ item: maus[mi % maus.length], bom: false }]); mi++;
+    }
+    return ondas;
+  }
+
+  function criarOnda(lista) {
+    var lanes = embaralhar([0, 1, 2]);
+    var id = E.onda++;
+    lista.forEach(function (c, i) {
+      E.tokens.push({ lane: lanes[i], y: -TOK_H, item: c.item, bom: c.bom, passo: c.passo, onda: id, resolvido: false, linhas: quebrar(c.item.t) });
+    });
+    E.ultimaOndaTopo = -TOK_H;
+  }
+
+  function precisaGerar() {
+    if (E.ultimaOndaTopo !== null && E.ultimaOndaTopo < -TOK_H + E.gap) return false;
+    var f = E.fase;
+    if (f.tipo === "coletar") {
+      if (!E.ondas.length) return false;
+      criarOnda(E.ondas.shift());
+      return true;
+    }
+    if (E.idxOrdem >= f.passos.length) return false;
+    if (E.ondasOrdem >= f.passos.length * 3 + 4) return false;
+    E.ondasOrdem++;
+    var precisa = E.idxOrdem;
+    var emJogo = E.tokens.some(function (t) { return !t.resolvido && t.passo === precisa; });
+    var lista = [];
+    if (!emJogo) lista.push({ item: f.passos[precisa], passo: precisa });
+    var outros = f.passos.map(function (p, i) { return i; }).filter(function (i) { return i !== precisa; });
+    if (outros.length && (emJogo || Math.random() < 0.8)) {
+      var j = outros[Math.floor(Math.random() * outros.length)];
+      lista.push({ item: f.passos[j], passo: j });
+    }
+    if (!lista.length) return false;
+    criarOnda(lista);
+    return true;
+  }
+
+  /* ================= Texto nas cartas ================= */
+  function fonteCarta(px) { return "700 " + px + "px 'Atkinson Hyperlegible', 'Segoe UI', system-ui, sans-serif"; }
+  function quebrar(txt) {
+    var tam = 13.5, linhas;
+    for (; tam >= 11; tam -= 0.5) {
+      ctx.font = fonteCarta(tam);
+      linhas = [];
+      var atual = "";
+      txt.split(" ").forEach(function (p) {
+        var teste = atual ? atual + " " + p : p;
+        if (ctx.measureText(teste).width > tokW - 14 && atual) { linhas.push(atual); atual = p; }
+        else atual = teste;
+      });
+      if (atual) linhas.push(atual);
+      if (linhas.length <= 3) break;
+    }
+    return { tam: tam, linhas: linhas };
+  }
+
+  /* ================= Laço ================= */
+  function laco(ts) {
+    if (!E || !E.rodando) return;
+    var dt = Math.min(0.05, (ts - (E.ultimo || ts)) / 1000);
+    E.ultimo = ts;
+    if (!E.pausado) atualizar(dt);
+    desenhar();
+    requestAnimationFrame(laco);
+  }
+
+  function atualizar(dt) {
+    var v = E.velocidade;
+    // jogador desliza até a faixa
+    var alvo = laneX(E.player.lane);
+    E.player.x += (alvo - E.player.x) * Math.min(1, dt * 18);
+
+    if (E.modo === "tranquilo" && !E.esperando) {
+      for (var i = 0; i < E.tokens.length; i++) {
+        var t = E.tokens[i];
+        if (!t.resolvido && !E.liberadas[t.onda] && t.y + TOK_H / 2 + v * dt >= resolveY - 70) {
+          E.esperando = true; E.ondaEsperando = t.onda;
+          bSeguir.hidden = false;
+          mostrarAviso("Escolha a faixa e toque em <b>Seguir</b> (ou espaço).", "info", true);
+          break;
+        }
+      }
+    }
+    var mover = !E.esperando;
+    if (mover) {
+      E.faixa = (E.faixa + v * dt) % 120;
+      E.tokens.forEach(function (t) { if (!t.resolvido) t.y += v * dt; });
+      if (E.ultimaOndaTopo !== null) E.ultimaOndaTopo += v * dt;
+      precisaGerar();
+    }
+    E.tokens.forEach(function (t) {
+      if (!t.resolvido && t.y + TOK_H / 2 >= resolveY) resolver(t);
+    });
+    E.tokens = E.tokens.filter(function (t) { return !t.fora; });
+    E.tokens.forEach(function (t) {
+      if (t.resolvido) { t.anim += dt; if (t.anim > 0.35) t.fora = true; }
+    });
+    E.particulas.forEach(function (p) { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 300 * dt; p.vida -= dt; });
+    E.particulas = E.particulas.filter(function (p) { return p.vida > 0; });
+    E.flutuantes.forEach(function (f) { f.y -= 40 * dt; f.vida -= dt; });
+    E.flutuantes = E.flutuantes.filter(function (f) { return f.vida > 0; });
+    if (E.tremor > 0) E.tremor -= dt;
+
+    if (!E.mostrandoErro && faseConcluida()) {
+      E.rodando = false;
+      setTimeout(proximaFase, 650);
+    }
+  }
+
+  function faseConcluida() {
+    var f = E.fase;
+    var vivos = E.tokens.filter(function (t) { return !t.resolvido; }).length;
+    if (f.tipo === "coletar") return !E.ondas.length && vivos === 0 && E.tokens.length === 0;
+    if (E.idxOrdem >= f.passos.length) {
+      E.tokens.forEach(function (t) { if (!t.resolvido) { t.resolvido = true; t.anim = 0; t.efeito = "some"; } });
+      return E.tokens.length === 0;
+    }
+    return E.ondasOrdem >= f.passos.length * 3 + 4 && vivos === 0 && E.tokens.length === 0;
+  }
+
+  function resolver(t) {
+    t.resolvido = true; t.anim = 0;
+    var pego = t.lane === E.player.lane;
+    var f = E.fase, st = E.stats[E.faseIdx];
+    var x = laneX(t.lane), y = resolveY;
+    if (f.tipo === "coletar") {
+      if (pego && t.bom) acerto(t, x, y);
+      else if (pego && !t.bom) erro(t, x, y, "Não era para pegar", t.item.p, t.item.a);
+      else if (!pego && t.bom) {
+        t.efeito = "passou";
+        E.combo = 0;
+        E.revisao.push({ fase: f.titulo, tipo: "Deixou passar", t: t.item.t, p: t.item.p, a: t.item.a });
+        explicar({ tipo: "Deixou passar: era para pegar", titulo: t.item.t, texto: t.item.p, a: t.item.a, erro: false });
+      } else {
+        t.efeito = "desviou"; E.pontos += 20;
+        flutuar(x, y - 30, "desviou +20", "#c9f7d6");
+      }
+    } else {
+      var precisa = E.idxOrdem;
+      if (pego && t.passo === precisa) {
+        acerto(t, x, y);
+        E.idxOrdem++;
+      } else if (pego) {
+        var msg = t.passo < precisa ? "Essa etapa já passou" : "Fora de ordem";
+        erro(t, x, y, msg, "Agora era: " + f.passos[precisa].t + ".", f.ref, f.passos[precisa].t);
+      } else if (t.passo === precisa) {
+        t.efeito = "passou"; E.combo = 0;
+        mostrarAviso("Passou: <b>" + esc(t.item.t) + "</b>. Ela volta, fique atento.", "info");
+      } else {
+        t.efeito = "desviou"; E.pontos += 20;
+        flutuar(x, y - 30, "desviou +20", "#c9f7d6");
+      }
+    }
+    atualizarHud();
+    void st;
+  }
+
+  function acerto(t, x, y) {
+    var st = E.stats[E.faseIdx];
+    st.acertos++; E.combo++;
+    var mult = Math.min(5, 1 + Math.floor((E.combo - 1) / 3));
+    E.pontos += 100 * mult;
+    t.efeito = "pego";
+    explodir(x, y, "#7be495");
+    flutuar(x, y - 34, "+" + (100 * mult) + (mult > 1 ? " x" + mult : ""), "#ffffff");
+  }
+
+  function erro(t, x, y, rotulo, texto, art, certo) {
+    var st = E.stats[E.faseIdx];
+    st.erros++; E.combo = 0;
+    t.efeito = "erro";
+    if (!reduzMov) E.tremor = 0.3;
+    explodir(x, y, "#ff7a6b");
+    flutuar(x, y - 34, "erro", "#ffd2cc");
+    E.revisao.push({ fase: E.fase.titulo, tipo: "Pegou errado", t: t.item.t, p: rotulo + ". " + texto, a: art, certo: certo });
+    explicar({ tipo: rotulo, titulo: t.item.t, texto: texto, a: art, erro: true });
+  }
+
+  /* Pausa o jogo para explicar o erro; vários erros no mesmo lance entram em fila */
+  function explicar(info) {
+    E.fila = E.fila || [];
+    E.fila.push(info);
+    if (!E.mostrandoErro) proximaExplicacao();
+  }
+  function proximaExplicacao() {
+    var info = E.fila.shift();
+    E.mostrandoErro = true; E.pausado = true;
+    esconderAviso();
+    telaErro.classList.toggle("erro", !!info.erro);
+    $("te-tipo").textContent = info.tipo;
+    $("te-titulo").textContent = info.titulo;
+    $("te-texto").innerHTML = esc(info.texto) + chip(info.a);
+    mostrarTela(telaErro);
+    $("te-seguir").focus();
+  }
+  function continuarDepoisDoErro() {
+    if (!E || !E.mostrandoErro) return;
+    if (E.fila.length) { proximaExplicacao(); return; }
+    E.mostrandoErro = false; E.pausado = false; E.ultimo = 0;
+    mostrarTela(null);
+    if (E.esperando) mostrarAviso("Escolha a faixa e toque em <b>Seguir</b> (ou espaço).", "info", true);
+    cv.focus();
+  }
+
+  function explodir(x, y, cor) {
+    if (reduzMov) return;
+    for (var i = 0; i < 14; i++) {
+      var ang = Math.random() * Math.PI * 2, vel = 80 + Math.random() * 160;
+      E.particulas.push({ x: x, y: y, vx: Math.cos(ang) * vel, vy: Math.sin(ang) * vel - 120, vida: 0.5 + Math.random() * 0.3, cor: cor });
+    }
+  }
+  function flutuar(x, y, txt, cor) { E.flutuantes.push({ x: x, y: y, txt: txt, cor: cor, vida: 0.9 }); }
+
+  /* ================= Desenho ================= */
+  function rrect(x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+  }
+
+  function desenhar() {
+    ctx.save();
+    ctx.clearRect(0, 0, W, H);
+    if (E && E.tremor > 0) ctx.translate((Math.random() - 0.5) * 8, (Math.random() - 0.5) * 6);
+    // gramado em faixas
+    var faixa = E ? E.faixa : 0;
+    for (var y = -120 + faixa; y < H; y += 120) {
+      ctx.fillStyle = "#2f7a46"; ctx.fillRect(-10, y, W + 20, 60);
+      ctx.fillStyle = "#2a6f40"; ctx.fillRect(-10, y + 60, W + 20, 60);
+    }
+    // linhas das faixas
+    ctx.strokeStyle = "rgba(255,255,255,0.35)"; ctx.lineWidth = 2;
+    ctx.setLineDash([14, 14]); ctx.lineDashOffset = -faixa;
+    [1, 2].forEach(function (l) { ctx.beginPath(); ctx.moveTo(laneW * l, 0); ctx.lineTo(laneW * l, H); ctx.stroke(); });
+    ctx.setLineDash([]);
+    // linha de fundo e área
+    ctx.strokeStyle = "rgba(255,255,255,0.7)"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(0, playerY + PLAYER_H + 12); ctx.lineTo(W, playerY + PLAYER_H + 12); ctx.stroke();
+    ctx.beginPath(); ctx.arc(W / 2, playerY + PLAYER_H + 12, Math.min(70, W / 5), Math.PI, 0); ctx.stroke();
+
+    if (E) {
+      E.tokens.forEach(desenharCarta);
+      desenharPasta(E.player.x);
+      E.particulas.forEach(function (p) {
+        ctx.globalAlpha = Math.max(0, p.vida * 1.6); ctx.fillStyle = p.cor;
+        ctx.beginPath(); ctx.arc(p.x, p.y, 3.2, 0, Math.PI * 2); ctx.fill();
+      });
+      ctx.globalAlpha = 1;
+      E.flutuantes.forEach(function (f) {
+        ctx.globalAlpha = Math.max(0, Math.min(1, f.vida * 1.5));
+        ctx.font = "800 17px 'Bricolage Grotesque', 'Segoe UI', sans-serif";
+        ctx.textAlign = "center"; ctx.fillStyle = "rgba(0,0,0,0.35)"; ctx.fillText(f.txt, f.x + 1, f.y + 2);
+        ctx.fillStyle = f.cor; ctx.fillText(f.txt, f.x, f.y);
+      });
+      ctx.globalAlpha = 1;
+    } else {
+      desenharPasta(W / 2);
+    }
+    ctx.restore();
+  }
+
+  function desenharCarta(t) {
+    var x = laneW * t.lane + (laneW - tokW) / 2, y = t.y, esc2 = 1, alfa = 1;
+    if (t.resolvido) {
+      var k = Math.min(1, t.anim / 0.35);
+      if (t.efeito === "pego") { esc2 = 1 - k * 0.7; alfa = 1 - k; y = t.y + k * 20; }
+      else if (t.efeito === "erro") { alfa = 1 - k; }
+      else { alfa = 1 - k; y = t.y + k * 30; }
+    }
+    ctx.save();
+    ctx.globalAlpha = alfa;
+    var cx = x + tokW / 2, cy = y + TOK_H / 2;
+    ctx.translate(cx, cy); ctx.scale(esc2, esc2); ctx.translate(-cx, -cy);
+    ctx.fillStyle = "rgba(0,0,0,0.25)"; rrect(x + 2, y + 4, tokW, TOK_H, 9); ctx.fill();
+    ctx.fillStyle = t.efeito === "erro" ? "#ffe1dc" : "#fbfaf4"; rrect(x, y, tokW, TOK_H, 9); ctx.fill();
+    ctx.strokeStyle = t.efeito === "erro" ? "#d93b2b" : "#13233b"; ctx.lineWidth = t.efeito === "erro" ? 2.5 : 1.2;
+    rrect(x, y, tokW, TOK_H, 9); ctx.stroke();
+    ctx.fillStyle = "#13233b"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.font = fonteCarta(t.linhas.tam);
+    var lh = t.linhas.tam * 1.18, n = t.linhas.linhas.length, y0 = cy - (n - 1) * lh / 2;
+    t.linhas.linhas.forEach(function (l, i) { ctx.fillText(l, cx, y0 + i * lh); });
+    ctx.restore();
+  }
+
+  function desenharPasta(px) {
+    var w = Math.min(laneW * 0.66, 116), h = PLAYER_H, x = px - w / 2, y = playerY;
+    ctx.fillStyle = "rgba(0,0,0,0.28)"; rrect(x + 3, y + 5, w, h, 8); ctx.fill();
+    ctx.fillStyle = "#e0bf1f"; rrect(x + 6, y - 8, w * 0.42, 14, 5); ctx.fill();
+    ctx.fillStyle = "#ffe55c"; rrect(x, y, w, h, 8); ctx.fill();
+    ctx.strokeStyle = "#13233b"; ctx.lineWidth = 1.5; rrect(x, y, w, h, 8); ctx.stroke();
+    ctx.fillStyle = "#13233b"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.font = "800 15px 'Bricolage Grotesque', 'Segoe UI', sans-serif";
+    ctx.fillText("VIDA PLENA", px, y + h / 2 + 1, w - 10);
+  }
+
+  /* ================= Interface ================= */
+  var avisoTimer = null;
+  function mostrarAviso(html, tipo, fixo) {
+    aviso.innerHTML = html;
+    aviso.className = "aviso visivel " + (tipo || "");
+    clearTimeout(avisoTimer);
+    if (!fixo) avisoTimer = setTimeout(function () { aviso.className = "aviso"; }, tipo === "erro" ? 3600 : 2400);
+  }
+  function esconderAviso() { clearTimeout(avisoTimer); aviso.className = "aviso"; }
+
+  function atualizarHud() {
+    if (!E || !E.fase) return;
+    var f = E.fase, st = E.stats[E.faseIdx];
+    hudFase.textContent = "Fase " + (E.faseIdx + 1) + "/" + FASES.length + " · " + f.titulo;
+    hudPts.textContent = E.pontos.toLocaleString("pt-BR");
+    var mult = Math.min(5, 1 + Math.floor(Math.max(0, E.combo - 1) / 3));
+    hudCombo.textContent = E.combo > 1 ? "x" + mult + " · " + E.combo + " seguidas" : "–";
+    hudProg.textContent = f.tipo === "ordem"
+      ? "Etapa " + Math.min(E.idxOrdem + 1, f.passos.length) + "/" + f.passos.length
+      : st.acertos + " de " + st.total;
+  }
+
+  function mostrarTela(t) {
+    [telaIntro, telaFase, telaPausa, telaErro].forEach(function (x) { x.hidden = x !== t; });
+  }
+
+  function iniciarFase() {
+    if (E.faseIdx === 0) secJogo.scrollIntoView({ block: "start", behavior: "auto" });
+    mostrarTela(null);
+    esconderAviso();
+    E.rodando = true; E.pausado = false; E.ultimo = 0;
+    bPausa.hidden = false;
+    criarOndaInicial();
+    requestAnimationFrame(laco);
+    cv.focus();
+  }
+  function criarOndaInicial() { E.ultimaOndaTopo = null; precisaGerar(); }
+
+  function mover(d) {
+    if (!E || !E.rodando || E.pausado) return;
+    E.player.lane = Math.max(0, Math.min(2, E.player.lane + d));
+  }
+  function seguir() {
+    if (!E || !E.esperando) return;
+    E.liberadas[E.ondaEsperando] = true;
+    E.esperando = false; bSeguir.hidden = true; esconderAviso();
+  }
+  function pausar(sim) {
+    if (!E || !E.rodando || E.mostrandoErro) return;
+    E.pausado = sim;
+    if (sim) { mostrarTela(telaPausa); $("tp-voltar").focus(); }
+    else { mostrarTela(null); E.ultimo = 0; cv.focus(); }
+  }
+
+  function fimDeJogo() {
+    E.rodando = false; E.terminado = true;
+    bSeguir.hidden = true; bPausa.hidden = true;
+    var acertos = E.stats.reduce(function (s, x) { return s + x.acertos; }, 0);
+    var erros = E.stats.reduce(function (s, x) { return s + x.erros; }, 0);
+    var nota = Math.max(0, Math.min(100, Math.round(100 * (acertos - 0.5 * erros) / TOTAL_BONS)));
+    secJogo.hidden = true; secFim.hidden = false;
+    $("fim-nota").textContent = nota;
+    $("fim-resumo").innerHTML = "<b>" + acertos + " de " + TOTAL_BONS + "</b> cartas certas, <b>" + erros + "</b> " + (erros === 1 ? "erro" : "erros") +
+      " e <b>" + E.pontos.toLocaleString("pt-BR") + "</b> pontos no modo " + (E.modo === "tranquilo" ? "tranquilo" : "partida") + ".";
+    $("fim-fases").innerHTML = E.stats.map(function (s, i) {
+      return "<tr><td>" + (i + 1) + ". " + esc(s.titulo) + "</td><td>" + s.acertos + "/" + s.total + "</td><td>" + s.erros + "</td></tr>";
+    }).join("");
+    var vistos = {};
+    var rev = E.revisao.filter(function (r) { var k = r.tipo + r.t; if (vistos[k]) return false; vistos[k] = 1; return true; });
+    $("fim-revisao-bloco").hidden = rev.length === 0;
+    $("fim-revisao").innerHTML = rev.map(function (r) {
+      return "<li><span class=\"rotulo\">" + esc(r.fase) + " · " + esc(r.tipo) + "</span><b>" + esc(r.t) + "</b><span>" + esc(r.p) + chip(r.a) + "</span></li>";
+    }).join("");
+    $("fim-msg").textContent = nota === 100
+      ? "Nota máxima. Apito final: você levou o Vida Plena do edital ao fim do contrato sem cartão."
+      : "Sem nota mínima. Se quiser melhorar, jogue de novo: o modo tranquilo espera você em cada lance.";
+    var detalhe = JSON.stringify({ modo: E.modo, pontos: E.pontos, fases: E.stats.map(function (s) { return [s.acertos, s.total, s.erros]; }) });
+    var status = $("fim-status");
+    var novamente = $("fim-novamente");
+    novamente.hidden = nota === 100;
+    if (window.PLAT && window.PLAT.registrar) {
+      window.PLAT.registrar(nota, 100, status, detalhe, function (r) {
+        if (r && r.max) novamente.hidden = true;
+      });
+    } else {
+      status.textContent = "Prévia: nesta versão a nota não é gravada.";
+    }
+    secFim.scrollIntoView({ behavior: reduzMov ? "auto" : "smooth", block: "start" });
+    $("fim-titulo").focus();
+  }
+
+  /* ================= Eventos ================= */
+  $("ti-partida").addEventListener("click", function () { novoJogo("partida"); });
+  $("ti-tranquilo").addEventListener("click", function () { novoJogo("tranquilo"); });
+  $("tf-jogar").addEventListener("click", iniciarFase);
+  $("te-seguir").addEventListener("click", continuarDepoisDoErro);
+  $("tp-voltar").addEventListener("click", function () { pausar(false); });
+  $("tp-sair").addEventListener("click", function () {
+    E.rodando = false; E = null; bPausa.hidden = true; bSeguir.hidden = true; esconderAviso();
+    mostrarTela(telaIntro); desenhar();
+  });
+  $("fim-novamente").addEventListener("click", function () {
+    secFim.hidden = true; secJogo.hidden = false; E = null;
+    mostrarTela(telaIntro); medir();
+    secJogo.scrollIntoView({ block: "start" });
+  });
+  bEsq.addEventListener("click", function () { mover(-1); });
+  bDir.addEventListener("click", function () { mover(1); });
+  bSeguir.addEventListener("click", seguir);
+  bPausa.addEventListener("click", function () { pausar(!(E && E.pausado)); });
+
+  document.addEventListener("keydown", function (e) {
+    if (!E || !E.rodando) return;
+    var k = e.key;
+    if (k === "ArrowLeft" || k === "a" || k === "A") { e.preventDefault(); mover(-1); }
+    else if (k === "ArrowRight" || k === "d" || k === "D") { e.preventDefault(); mover(1); }
+    else if (k === " " || k === "Enter") {
+      if (E.mostrandoErro) { e.preventDefault(); continuarDepoisDoErro(); }
+      else if (E.esperando) { e.preventDefault(); seguir(); }
+    }
+    else if (k === "Escape" || k === "p" || k === "P") { e.preventDefault(); pausar(!E.pausado); }
+  });
+
+  var toque = null;
+  cv.addEventListener("pointerdown", function (e) { toque = { x: e.clientX, y: e.clientY }; });
+  cv.addEventListener("pointerup", function (e) {
+    if (!toque) return;
+    var dx = e.clientX - toque.x, dy = e.clientY - toque.y;
+    toque = null;
+    if (Math.abs(dx) > 30 && Math.abs(dx) > Math.abs(dy)) { mover(dx > 0 ? 1 : -1); return; }
+    var r = cv.getBoundingClientRect(), x = e.clientX - r.left;
+    if (x < r.width / 3) mover(-1);
+    else if (x > r.width * 2 / 3) mover(1);
+    else if (E && E.esperando) seguir();
+  });
+  document.addEventListener("visibilitychange", function () { if (document.hidden && E && E.rodando && !E.pausado) pausar(true); });
+  window.addEventListener("resize", medir);
+
+  /* Gancho só para testes automatizados: não faz nada se a página não o pedir */
+  if (window.__TESTE_APITO__) window.__TESTE_APITO__.estado = function () { return E; };
+
+  /* ================= Partida ================= */
+  mostrarTela(telaIntro);
+  if (window.PLAT) {
+    window.PLAT.pronto(function () { if (window.PLAT.jaMax($("jogo-bloqueio"))) secJogo.hidden = true; });
+  }
+  medir();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (E) E.tokens.forEach(function (t) { t.linhas = quebrar(t.item.t); }); desenhar(); });
+})();
+
+</script>
+</body>
+</html>
