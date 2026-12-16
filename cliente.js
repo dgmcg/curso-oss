@@ -39,7 +39,7 @@
   };
 
   var pagina = document.body && document.body.getAttribute("data-pagina");
-  if (!pagina || pagina === "entrada") return;
+  if (!pagina || pagina === "entrada" || pagina === "painel") return;
 
   /* ---------- Páginas do curso ---------- */
   var D = null, fila = [];

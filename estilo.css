@@ -371,3 +371,18 @@ details.saiba .corpo { display: flex; flex-direction: column; gap: 0.6rem; }
 .entrada-area #codigo { font-family: var(--f-mono); font-size: 1.4rem; letter-spacing: 0.3em; max-width: 12rem; }
 .lembrar { display: flex; gap: 0.5rem; align-items: center; font-weight: 400 !important; }
 .lembrar input { width: 1.15rem; height: 1.15rem; accent-color: var(--lei); }
+
+/* ===== Ranking (entrada com o curso fechado) e posição no início ===== */
+.ranking { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.45rem; max-width: 36rem; }
+.ranking-item { display: grid; grid-template-columns: 3.2rem minmax(0, 1fr) auto; gap: 0.8rem; align-items: center; background: var(--surface); border: 1px solid var(--line); border-radius: 0.6rem; padding: 0.6rem 0.9rem; }
+.ranking-pos { font-family: var(--f-display); font-weight: 800; font-size: 1.25rem; width: 2.6rem; height: 2.6rem; border-radius: 50%; display: grid; place-items: center; background: var(--lei-soft); color: var(--lei); font-variant-numeric: tabular-nums; }
+.ranking-item.podio .ranking-pos { background: var(--marca-bg); color: var(--marca-fg); }
+.ranking-nome { font-weight: 700; min-width: 0; overflow-wrap: anywhere; }
+.ranking-nome small { font-weight: 400; color: var(--muted); font-size: 0.82rem; margin-left: 0.3rem; }
+.ranking-nota { font-family: var(--f-display); font-weight: 800; font-size: 1.3rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ranking-nota small { font-family: var(--f-body, inherit); font-weight: 400; font-size: 0.8rem; color: var(--muted); }
+.meu-ranking { border-radius: 0.7rem; padding: 1rem 1.1rem; background: var(--surface); border: 2px solid var(--ink); display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.3rem 0.8rem; }
+.meu-ranking .rotulo { flex-basis: 100%; }
+.meu-ranking .pos-grande { font-family: var(--f-display); font-weight: 800; font-size: 2.6rem; line-height: 1; }
+.meu-ranking .pos-de { color: var(--muted); }
+.meu-ranking .frase-esforco { flex-basis: 100%; margin: 0.3rem 0 0; font-weight: 700; }

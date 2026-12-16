@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Painel do ranking · Do Edital ao Apito Final</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Mono:wght@500&display=swap">
+<link rel="stylesheet" href="estilo.css">
+<link rel="stylesheet" href="cliente.css">
+<style>
+:root { --serie-final: #257de0; --serie-primeira: #f47230; --grade: #e3e8f0; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --serie-final: #338ced; --serie-primeira: #e76624; --grade: #26344a; } }
+:root[data-theme="dark"] { --serie-final: #338ced; --serie-primeira: #e76624; --grade: #26344a; }
+.pagina { max-width: 72rem; }
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: 0.6rem; }
+.kpi { background: var(--surface); border: 1px solid var(--line); border-radius: 0.7rem; padding: 0.9rem 1rem; display: flex; flex-direction: column; gap: 0.2rem; }
+.kpi .valor { font-family: var(--f-display); font-weight: 800; font-size: 2rem; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.kpi small { color: var(--muted); }
+.grafico { background: var(--surface); border: 1px solid var(--line); border-radius: 0.7rem; padding: 1rem; position: relative; }
+.grafico svg { display: block; width: 100%; height: auto; }
+.legenda { display: flex; flex-wrap: wrap; gap: 0.4rem 1.2rem; font-size: 0.92rem; margin-bottom: 0.4rem; }
+.legenda span { display: inline-flex; align-items: center; gap: 0.4rem; }
+.legenda i { width: 0.8rem; height: 0.8rem; border-radius: 50%; display: inline-block; }
+.dica-graf { position: absolute; pointer-events: none; background: var(--ink); color: var(--paper); border-radius: 0.45rem; padding: 0.45rem 0.6rem; font-size: 0.85rem; line-height: 1.35; opacity: 0; transition: opacity 0.12s; max-width: 16rem; z-index: 2; }
+.dica-graf.visivel { opacity: 1; }
+.tabela-rolagem { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 0.7rem; }
+table.tab { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; font-size: 0.95rem; }
+table.tab th, table.tab td { text-align: left; padding: 0.55rem 0.7rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+table.tab th { font-family: var(--f-mono); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 500; white-space: nowrap; }
+table.tab td.num, table.tab th.num { text-align: right; white-space: nowrap; }
+table.tab tr:last-child td { border-bottom: 0; }
+.selo-esforco { font-weight: 700; display: block; }
+.frase-esforco { color: var(--muted); font-size: 0.88rem; }
+.fora { color: var(--muted); font-size: 0.82rem; }
+.ev-pos { color: var(--ok); font-weight: 700; }
+</style>
+</head>
+<body data-pagina="painel">
+<main class="pagina">
+  <header class="topo">
+    <span class="rotulo">GGPCG · Painel do gestor</span>
+    <h1>Ranking e esforço</h1>
+    <p class="subtitulo">Do Edital ao Apito Final: a vida de uma OSS em Pernambuco</p>
+    <div class="meta" id="meta"></div>
+  </header>
+
+  <div id="painel-area" class="secao"><p class="plat-status">Carregando o painel…</p></div>
+
+  <footer class="rodape">
+    <span>Este endereço tem uma chave de acesso. Não compartilhe. Para trocar a chave, rode novaChavePainel() no Apps Script.</span>
+    <span id="atualizado"></span>
+  </footer>
+</main>
+<script src="config.js"></script>
+<script src="cliente.js"></script>
+<script>
+(function () {
+  "use strict";
+  var G = window.GGPCG, esc = G.esc;
+  var area = document.getElementById("painel-area");
+  var chave = new URLSearchParams(location.search).get("k") || "";
+  function aviso(msg) { area.innerHTML = '<p class="plat-status erro"></p>'; area.firstChild.textContent = msg; }
+  if (!chave) { aviso("Abra este painel pelo botão da aba Painel, na planilha do curso."); return; }
+
+  G.api("painel", { chave: chave }).then(montar, function (e) { aviso(e.message); });
+
+  function situacao(j) {
+    if (j.aberto) return "Ciclo " + j.ciclo + " aberto até " + j.fechamento;
+    if (j.depois) return "Ciclo " + j.ciclo + " encerrado em " + j.fechamento + (j.proximaAbertura ? " · próximo abre em " + j.proximaAbertura : "");
+    return "O curso ainda não abriu" + (j.proximaAbertura ? " · abre em " + j.proximaAbertura : "");
+  }
+  function media(lista, campo) {
+    if (!lista.length) return null;
+    return Math.round(lista.reduce(function (s, r) { return s + r[campo]; }, 0) / lista.length);
+  }
+  function sinal(n) { return n > 0 ? "+" + n : String(n); }
+
+  function montar(d) {
+    var j = d.janela, rk = d.ranking;
+    document.getElementById("meta").innerHTML = "<span>" + esc(situacao(j)) + "</span><span>" +
+      (j.desempate ? "Desempate pela 1ª tentativa" : "Empates dividem a posição") + "</span>";
+    document.getElementById("atualizado").textContent = "Dados de " + d.atualizadoEm + ".";
+    var comTentativa = rk.filter(function (r) { return r.tentativas > 0; });
+    var concluiram = rk.filter(function (r) { return r.completo; }).length;
+    var mNota = media(comTentativa, "nota"), mEv = media(comTentativa, "evolucao");
+
+    var html =
+      '<div class="kpis">' +
+        kpi("Participantes", rk.length, "entraram ao menos uma vez") +
+        kpi("Concluíram", concluiram, "de " + rk.length + " fizeram as 7 etapas") +
+        kpi("Nota final média", mNota === null ? "–" : mNota, "de quem já tem tentativa") +
+        kpi("Evolução média", mEv === null ? "–" : sinal(mEv) + " pts", "da 1ª tentativa à melhor nota") +
+      "</div>";
+
+    if (comTentativa.length) {
+      html += '<h2>Da primeira tentativa à nota final</h2>' +
+        '<p>Cada linha é uma pessoa, na ordem do ranking. A distância entre os dois pontos é o quanto ela subiu refazendo.</p>' +
+        '<div class="grafico" id="grafico"><div class="legenda" aria-hidden="true">' +
+        '<span><i style="background:var(--serie-primeira)"></i>Nota da 1ª tentativa</span>' +
+        '<span><i style="background:var(--serie-final)"></i>Nota final</span></div>' +
+        haltere(comTentativa) + '<div class="dica-graf" id="dica" role="status"></div></div>';
+    }
+
+    html += "<h2>Ranking completo</h2>" +
+      '<div class="tabela-rolagem"><table class="tab"><thead><tr>' +
+      '<th class="num">Pos.</th><th>Nome</th><th class="num">Nota final</th><th class="num">1ª tentativa</th><th class="num">Evolução</th>' +
+      '<th class="num">Blocos</th><th class="num">Jogo</th><th class="num">Tentativas</th><th class="num">Etapas</th><th>Nota sobre o esforço</th>' +
+      "</tr></thead><tbody>" +
+      (rk.length ? rk.map(function (r) {
+        return "<tr><td class=\"num\">" + r.pos + "º" + (r.empatado ? " =" : "") + "</td>" +
+          "<td><b>" + esc(r.nome) + "</b>" + (r.nomeCompleto && r.nomeCompleto !== r.nome ? '<br><span class="fora">' + esc(r.nomeCompleto) + "</span>" : "") +
+          (r.liberado ? "" : '<br><span class="fora">fora da aba Liberados</span>') + "</td>" +
+          '<td class="num"><b>' + r.nota + "</b></td>" +
+          '<td class="num">' + r.notaPrimeira + "</td>" +
+          '<td class="num' + (r.evolucao > 0 ? " ev-pos" : "") + '">' + sinal(r.evolucao) + "</td>" +
+          '<td class="num">' + (r.mediaBlocos === null ? "–" : r.mediaBlocos) + "</td>" +
+          '<td class="num">' + (r.jogo === null ? "–" : r.jogo) + "</td>" +
+          '<td class="num">' + r.tentativas + "</td>" +
+          '<td class="num">' + r.feitas + "/7</td>" +
+          '<td><span class="selo-esforco">' + esc(r.selo) + '</span><span class="frase-esforco">' + esc(r.frase) + "</span></td></tr>";
+      }).join("") : '<tr><td colspan="10">Ninguém entrou no curso ainda.</td></tr>') +
+      "</tbody></table></div>";
+
+    html += "<h2>Ciclos</h2>" +
+      '<div class="tabela-rolagem"><table class="tab"><thead><tr><th>Ciclo</th><th>Abertura</th><th>Fechamento</th><th>Critério de empate</th></tr></thead><tbody>' +
+      d.ciclos.map(function (c) {
+        return "<tr><td>" + esc(c.ciclo) + "</td><td>" + esc(c.abertura) + "</td><td>" + esc(c.fechamento) + "</td><td>" +
+          (c.desempate ? "Nota da 1ª tentativa, depois ordem alfabética" : "Mesma posição, em ordem alfabética") + "</td></tr>";
+      }).join("") + "</tbody></table></div>" +
+      '<p class="aviso">Nota final = ' + d.pesos.blocos + "% da média dos 6 blocos + " + d.pesos.jogo + "% do jogo. A 1ª tentativa usa a mesma conta com a primeira nota de cada etapa.</p>";
+
+    area.innerHTML = html;
+    ligarDica();
+  }
+
+  function kpi(rotulo, valor, sub) {
+    return '<div class="kpi"><span class="rotulo">' + esc(rotulo) + '</span><span class="valor">' + esc(valor) + "</span><small>" + esc(sub) + "</small></div>";
+  }
+
+  /* Gráfico de halteres: 1ª tentativa (laranja) → nota final (azul), escala de 0 a 100 */
+  function haltere(lista) {
+    var L = 190, R = 24, W = 720, linha = 34, topo = 26;
+    var H = topo + lista.length * linha + 8;
+    var X = function (v) { return L + (W - L - R) * v / 100; };
+    var s = '<svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Nota da primeira tentativa e nota final de cada participante">';
+    [0, 25, 50, 75, 100].forEach(function (t) {
+      s += '<line x1="' + X(t) + '" x2="' + X(t) + '" y1="' + (topo - 6) + '" y2="' + (H - 6) + '" stroke="var(--grade)" stroke-width="1"/>' +
+        '<text x="' + X(t) + '" y="' + (topo - 12) + '" text-anchor="middle" font-size="12" fill="var(--muted)">' + t + "</text>";
+    });
+    lista.forEach(function (r, i) {
+      var y = topo + i * linha + linha / 2;
+      var a = X(r.notaPrimeira), b = X(r.nota);
+      var nome = r.nome.length > 24 ? r.nome.slice(0, 23) + "…" : r.nome;
+      s += '<g class="linha-graf" data-i="' + i + '">' +
+        '<rect x="0" y="' + (y - linha / 2) + '" width="' + W + '" height="' + linha + '" fill="transparent"/>' +
+        '<text x="' + (L - 12) + '" y="' + (y + 4) + '" text-anchor="end" font-size="13" fill="var(--ink)">' + r.pos + "º " + esc(nome) + "</text>" +
+        (b - a > 1 ? '<line x1="' + a + '" x2="' + b + '" y1="' + y + '" y2="' + y + '" stroke="var(--muted)" stroke-width="2" stroke-linecap="round"/>' : "") +
+        '<circle cx="' + a + '" cy="' + y + '" r="6" fill="var(--serie-primeira)" stroke="var(--surface)" stroke-width="2"/>' +
+        '<circle cx="' + b + '" cy="' + y + '" r="6" fill="var(--serie-final)" stroke="var(--surface)" stroke-width="2"/>' +
+        "</g>";
+    });
+    window.__dadosGraf = lista;
+    return s + "</svg>";
+  }
+
+  function ligarDica() {
+    var g = document.getElementById("grafico"), dica = document.getElementById("dica");
+    if (!g) return;
+    g.querySelectorAll(".linha-graf").forEach(function (el) {
+      el.addEventListener("mousemove", function (e) {
+        var r = window.__dadosGraf[Number(el.getAttribute("data-i"))];
+        dica.innerHTML = "<b>" + esc(r.nome) + "</b><br>1ª tentativa: " + r.notaPrimeira + " · Nota final: " + r.nota + "<br>Evolução: " + sinal(r.evolucao) + " pts";
+        var caixa = g.getBoundingClientRect();
+        var x = Math.min(e.clientX - caixa.left + 14, caixa.width - 200), y = e.clientY - caixa.top + 14;
+        dica.style.left = Math.max(8, x) + "px"; dica.style.top = y + "px";
+        dica.classList.add("visivel");
+      });
+      el.addEventListener("mouseleave", function () { dica.classList.remove("visivel"); });
+    });
+  }
+})();
+</script>
+</body>
+</html>

@@ -54,6 +54,28 @@
     area.innerHTML = "<p>" + (j.antes ? "Ele abre em <b>" + esc(j.abertura) + "</b>." : "O prazo terminou em <b>" + esc(j.fechamento) + "</b>. Se precisar de mais tempo, fale com o Ivson.") + "</p>";
   }
 
+  function posTexto(r) { return r.pos + "º"; }
+
+  function mostrarRanking(info) {
+    var j = info.janela, rk = info.ranking || [];
+    passo.textContent = "Ranking final" + (j.ciclo ? " · Ciclo " + j.ciclo : "");
+    titulo.textContent = "O curso foi encerrado";
+    var regra = j.desempate
+      ? "Nota final de 0 a 100. Notas iguais são desempatadas pela nota da primeira tentativa."
+      : "Nota final de 0 a 100. Notas iguais dividem a mesma posição, em ordem alfabética.";
+    area.innerHTML =
+      "<p>O ciclo terminou em <b>" + esc(j.fechamento) + "</b>. Obrigado a todos que participaram." +
+      (j.proximaAbertura ? " O próximo ciclo abre em <b>" + esc(j.proximaAbertura) + "</b>." : "") + "</p>" +
+      (rk.length
+        ? '<ol class="ranking">' + rk.map(function (r) {
+            return '<li class="ranking-item' + (r.pos <= 3 ? " podio" : "") + '"><span class="ranking-pos">' + posTexto(r) + "</span>" +
+              '<span class="ranking-nome">' + esc(r.nome) + (r.empatado ? ' <small>empate</small>' : "") + "</span>" +
+              '<span class="ranking-nota">' + r.nota + "<small> pts</small></span></li>";
+          }).join("") + "</ol>"
+        : "<p>Ninguém entrou no curso neste ciclo.</p>") +
+      '<p class="aviso">' + regra + (info.pesos ? " A nota final soma " + info.pesos.blocos + "% da média dos blocos e " + info.pesos.jogo + "% do jogo." : "") + "</p>";
+  }
+
   function selecionar() {
     passo.textContent = "Passo 1 de 2";
     titulo.textContent = "Quem é você?";
@@ -126,7 +148,7 @@
         : "";
     };
     meta(); setInterval(meta, 60000);
-    if (!j.aberto) { fechado(j); return; }
+    if (!j.aberto) { if (j.depois && info.ranking) mostrarRanking(info); else fechado(j); return; }
     var token = G.ler(G.K_APARELHO);
     if (!token) { selecionar(); return; }
     titulo.textContent = "Verificando este aparelho…";
