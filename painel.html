@@ -85,40 +85,69 @@ table.tab tbody td { border-bottom: 0; }
   function sinal(n) { return n > 0 ? "+" + GGPCG.num(n) : GGPCG.num(n); }
 
   function montar(d) {
-    var j = d.janela, rk = d.ranking;
+    var j = d.janela;
     document.getElementById("meta").innerHTML = "<span>" + esc(situacao(j)) + "</span><span>" +
       (j.desempate ? "Desempate pela 1ª tentativa" : "Empates dividem a posição") + "</span>";
     document.getElementById("atualizado").textContent = "Dados de " + d.atualizadoEm + ".";
+    var setores = G.setores(d.ranking);
+
+    area.innerHTML = G.chipsSetor(setores, "") + '<div id="painel-corpo"></div>' +
+      "<h2>Ciclos</h2>" +
+      '<div class="tabela-rolagem"><table class="tab"><thead><tr><th>Ciclo</th><th>Abertura</th><th>Fechamento</th><th>Critério de empate</th></tr></thead><tbody>' +
+      d.ciclos.map(function (c) {
+        return "<tr><td>" + esc(c.ciclo) + "</td><td>" + esc(c.abertura) + "</td><td>" + esc(c.fechamento) + "</td><td>" +
+          (c.desempate ? "Nota da 1ª tentativa, depois ordem alfabética" : "Mesma posição, em ordem alfabética") + "</td></tr>";
+      }).join("") + "</tbody></table></div>" +
+      '<p class="aviso">Nota final = ' + d.pesos.blocos + "% da média dos 6 blocos + " + d.pesos.jogo + "% do jogo. A 1ª tentativa usa a mesma conta com a primeira nota de cada etapa." +
+      (setores.length > 1 ? " No filtro por setor, a posição é contada só entre as pessoas daquele setor." : "") + "</p>";
+
+    area.querySelectorAll(".chip-setor").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        area.querySelectorAll(".chip-setor").forEach(function (o) { o.setAttribute("aria-pressed", String(o === btn)); });
+        corpo(d, btn.getAttribute("data-setor"), setores.length > 1);
+      });
+    });
+    corpo(d, "", setores.length > 1);
+  }
+
+  /* KPIs, gráfico e tabela do ranking geral ou de um setor */
+  function corpo(d, setor, temSetores) {
+    var rk = G.noSetor(d.ranking, setor);
     var comTentativa = rk.filter(function (r) { return r.tentativas > 0; });
     var concluiram = rk.filter(function (r) { return r.completo; }).length;
     var mNota = media(comTentativa, "nota"), mEv = media(comTentativa, "evolucao");
+    var onde = setor ? " em " + setor : "";
 
     var html =
       '<div class="kpis">' +
-        kpi("Participantes", rk.length, "entraram ao menos uma vez") +
+        kpi("Participantes" + onde, rk.length, "entraram ao menos uma vez") +
         kpi("Concluíram", concluiram, "de " + rk.length + " fizeram as 7 etapas") +
         kpi("Nota final média", GGPCG.num(mNota), "de quem já tem tentativa") +
         kpi("Evolução média", mEv === null ? "–" : sinal(mEv) + " pts", "da 1ª tentativa à melhor nota") +
       "</div>";
 
     if (comTentativa.length) {
-      html += '<h2>Da primeira tentativa à nota final</h2>' +
-        '<p>Cada linha é uma pessoa, na ordem do ranking. A distância entre os dois pontos é o quanto ela subiu refazendo.</p>' +
+      html += "<h2>Da primeira tentativa à nota final" + esc(onde) + "</h2>" +
+        "<p>Cada linha é uma pessoa, na ordem do ranking" + (setor ? " do setor" : "") + ". A distância entre os dois pontos é o quanto ela subiu refazendo.</p>" +
         '<div class="grafico" id="grafico"><div class="legenda" aria-hidden="true">' +
         '<span><i style="background:var(--serie-primeira)"></i>Nota da 1ª tentativa</span>' +
         '<span><i style="background:var(--serie-final)"></i>Nota final</span></div>' +
         haltere(comTentativa) + '<div class="dica-graf" id="dica" role="status"></div></div>';
     }
 
-    html += "<h2>Ranking completo</h2>" +
+    var colSetor = temSetores && !setor;
+    html += "<h2>" + (setor ? "Ranking do setor " + esc(setor) : "Ranking completo") + "</h2>" +
       '<div class="tabela-rolagem"><table class="tab"><thead><tr>' +
-      '<th class="num">Pos.</th><th>Nome</th><th class="num">Nota final</th><th class="num">1ª tentativa</th><th class="num">Evolução</th>' +
+      '<th class="num">' + (setor ? "Pos. no setor" : "Pos.") + "</th><th>Nome</th>" + (colSetor ? "<th>Setor</th>" : "") +
+      '<th class="num">Nota final</th><th class="num">1ª tentativa</th><th class="num">Evolução</th>' +
       '<th class="num">Blocos</th><th class="num">Jogo</th><th class="num">Tentativas</th><th class="num">Etapas</th><th>Nota sobre o esforço</th>' +
       "</tr></thead><tbody>" +
       (rk.length ? rk.map(function (r) {
-        return "<tr><td class=\"num\">" + r.pos + "º" + (r.empatado ? '<br><small class="fora">empate</small>' : "") + "</td>" +
+        return "<tr><td class=\"num\">" + r.pos + "º" + (r.empatado ? '<br><small class="fora">empate</small>' : "") +
+          (setor ? '<br><small class="fora">' + r.posGeral + "º no geral</small>" : "") + "</td>" +
           "<td><b>" + esc(r.nome) + "</b>" + (r.nomeCompleto && r.nomeCompleto !== r.nome ? '<br><span class="fora">' + esc(r.nomeCompleto) + "</span>" : "") +
           (r.liberado ? "" : '<br><span class="fora">fora da aba Liberados</span>') + "</td>" +
+          (colSetor ? "<td>" + esc(r.setor) + "</td>" : "") +
           '<td class="num"><b>' + GGPCG.num(r.nota) + "</b></td>" +
           '<td class="num">' + GGPCG.num(r.notaPrimeira) + "</td>" +
           '<td class="num' + (r.evolucao > 0 ? " ev-pos" : "") + '">' + sinal(r.evolucao) + "</td>" +
@@ -127,18 +156,10 @@ table.tab tbody td { border-bottom: 0; }
           '<td class="num">' + r.tentativas + "</td>" +
           '<td class="num">' + r.feitas + "/7</td>" +
           '<td><span class="selo-esforco">' + esc(r.selo) + '</span><span class="frase-esforco">' + esc(r.frase) + "</span></td></tr>";
-      }).join("") : '<tr><td colspan="10">Ninguém entrou no curso ainda.</td></tr>') +
+      }).join("") : '<tr><td colspan="11">Ninguém ' + (setor ? "deste setor " : "") + "entrou no curso ainda.</td></tr>") +
       "</tbody></table></div>";
 
-    html += "<h2>Ciclos</h2>" +
-      '<div class="tabela-rolagem"><table class="tab"><thead><tr><th>Ciclo</th><th>Abertura</th><th>Fechamento</th><th>Critério de empate</th></tr></thead><tbody>' +
-      d.ciclos.map(function (c) {
-        return "<tr><td>" + esc(c.ciclo) + "</td><td>" + esc(c.abertura) + "</td><td>" + esc(c.fechamento) + "</td><td>" +
-          (c.desempate ? "Nota da 1ª tentativa, depois ordem alfabética" : "Mesma posição, em ordem alfabética") + "</td></tr>";
-      }).join("") + "</tbody></table></div>" +
-      '<p class="aviso">Nota final = ' + d.pesos.blocos + "% da média dos 6 blocos + " + d.pesos.jogo + "% do jogo. A 1ª tentativa usa a mesma conta com a primeira nota de cada etapa.</p>";
-
-    area.innerHTML = html;
+    document.getElementById("painel-corpo").innerHTML = html;
     ligarDica();
   }
 
@@ -167,7 +188,8 @@ table.tab tbody td { border-bottom: 0; }
     grupos.forEach(function (g) {
       var alt = g.itens.length * linha + 2 * folga, meio = y0 + alt / 2, empate = g.itens.length > 1;
       s += '<g class="lugar-' + g.pos + '">' +
-        '<rect class="moldura-linha" x="3" y="' + (y0 + 1) + '" width="' + (W - 6) + '" height="' + (alt - 2) + '" rx="10" ry="10"/>' +
+        '<rect class="moldura-base" x="3" y="' + (y0 + 1) + '" width="' + (W - 6) + '" height="' + (alt - 2) + '" rx="10" ry="10"/>' +
+        '<rect class="moldura-brilho" x="3" y="' + (y0 + 1) + '" width="' + (W - 6) + '" height="' + (alt - 2) + '" rx="10" ry="10" pathLength="100"/>' +
         '<circle cx="' + xSelo + '" cy="' + (meio - (empate ? 6 : 0)) + '" r="16" class="selo-pos"/>' +
         '<text x="' + xSelo + '" y="' + (meio - (empate ? 6 : 0) + 5) + '" text-anchor="middle" font-size="14" font-weight="800" class="selo-txt">' + g.pos + "º</text>" +
         (empate ? '<text x="' + xSelo + '" y="' + (meio + 24) + '" text-anchor="middle" font-size="10.5" fill="var(--muted)">empate</text>' : "");

@@ -389,18 +389,29 @@ details.saiba .corpo { display: flex; flex-direction: column; gap: 0.6rem; }
 .ranking-nome { font-weight: 700; min-width: 0; overflow-wrap: anywhere; }
 .ranking-nota { font-family: var(--f-display); font-weight: 800; font-size: 1.3rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .ranking-nota small { font-family: var(--f-body, inherit); font-weight: 400; font-size: 0.8rem; color: var(--muted); }
-.lugar-1 { --cor-moldura: var(--ouro); --medalha: #f6dd84; }
-.lugar-2 { --cor-moldura: var(--prata); --medalha: #dfe4eb; }
-.lugar-3 { --cor-moldura: var(--bronze); --medalha: #efc29b; }
+.lugar-1 { --cor-moldura: var(--ouro); --medalha: #f6dd84; --brilho: #fff6c9; }
+.lugar-2 { --cor-moldura: var(--prata); --medalha: #dfe4eb; --brilho: #ffffff; }
+.lugar-3 { --cor-moldura: var(--bronze); --medalha: #efc29b; --brilho: #ffe7d1; }
 .lugar-1 .ranking-pos b, .lugar-2 .ranking-pos b, .lugar-3 .ranking-pos b { background: var(--medalha); color: #13233b; }
-/* Moldura animada (linha tracejada que corre em volta do quadro) */
+/* Moldura: borda contínua na cor da posição e um brilho que percorre a linha */
 .moldura { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
-.moldura rect, rect.moldura-linha { fill: none; stroke: var(--cor-moldura, var(--moldura)); stroke-width: 2; stroke-dasharray: 9 6; animation: moldura-corre 1.6s linear infinite; }
-.lugar-1 .moldura rect, .lugar-2 .moldura rect, .lugar-3 .moldura rect, .lugar-1 rect.moldura-linha, .lugar-2 rect.moldura-linha, .lugar-3 rect.moldura-linha { stroke-width: 3; animation-duration: 1s; }
-@keyframes moldura-corre { to { stroke-dashoffset: -30; } }
-@media (prefers-reduced-motion: reduce) { .moldura rect, rect.moldura-linha { animation: none; } }
+.moldura-base { fill: none; stroke: var(--cor-moldura, var(--moldura)); stroke-width: 1.5; }
+.moldura-brilho { fill: none; stroke: var(--brilho, #ffffff); stroke-width: 2.5; stroke-linecap: round; stroke-dasharray: 7 93;
+  filter: drop-shadow(0 0 3px var(--cor-moldura, var(--moldura))) drop-shadow(0 0 6px var(--cor-moldura, var(--moldura)));
+  animation: brilho-corre 6s linear infinite; opacity: 0.75; }
+.lugar-1 .moldura-base, .lugar-2 .moldura-base, .lugar-3 .moldura-base { stroke-width: 2.5; }
+.lugar-1 .moldura-brilho, .lugar-2 .moldura-brilho, .lugar-3 .moldura-brilho { stroke-width: 3.5; stroke-dasharray: 10 90; animation-duration: 4s; opacity: 1; }
+@keyframes brilho-corre { to { stroke-dashoffset: -100; } }
+@media (prefers-reduced-motion: reduce) { .moldura-brilho { display: none; } }
+
 .meu-ranking { border-radius: 0.7rem; padding: 1rem 1.1rem; background: var(--surface); border: 2px solid var(--ink); display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.3rem 0.8rem; }
 .meu-ranking .rotulo { flex-basis: 100%; }
 .meu-ranking .pos-grande { font-family: var(--f-display); font-weight: 800; font-size: 2.6rem; line-height: 1; }
 .meu-ranking .pos-de { color: var(--muted); }
+.meu-ranking .pos-bloco { display: flex; align-items: baseline; gap: 0.5rem; flex: 1 1 12rem; min-width: 0; }
+.filtro-setor { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0 0 0.9rem; }
+.chip-setor { font: inherit; font-size: 0.9rem; padding: 0.35rem 0.8rem; border-radius: 999px; border: 1.5px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
+.chip-setor:hover { border-color: var(--lei); }
+.chip-setor[aria-pressed="true"] { background: var(--lei); border-color: var(--lei); color: var(--surface); font-weight: 700; }
+.chip-setor:focus-visible { outline: 3px solid var(--marca-bg); outline-offset: 2px; }
 .meu-ranking .frase-esforco { flex-basis: 100%; margin: 0.3rem 0 0; font-weight: 700; }

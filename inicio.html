@@ -123,8 +123,9 @@ window.PLAT.pronto(function (D) {
   var mr = D.meuRanking, caixaRk = document.getElementById("meu-ranking");
   if (mr) {
     caixaRk.innerHTML = (mr.posicao
-      ? '<span class="rotulo">Sua posição no ranking</span><span class="pos-grande">' + mr.posicao + "º</span>" +
-        '<span class="pos-de">de ' + mr.total + (mr.total === 1 ? " participante" : " participantes") + (mr.empatado ? " · empatado" : "") + "</span>"
+      ? '<span class="rotulo">Sua posição no ranking</span>' +
+        '<div class="pos-bloco"><span class="pos-grande">' + mr.posicao + 'º</span><span class="pos-de">no geral, de ' + mr.total + (mr.total === 1 ? " participante" : " participantes") + (mr.empatado ? " · empatado" : "") + "</span></div>" +
+        (mr.setor ? '<div class="pos-bloco"><span class="pos-grande">' + mr.posicaoSetor + 'º</span><span class="pos-de">no setor ' + esc(mr.setor) + ", de " + mr.totalSetor + (mr.totalSetor === 1 ? " participante" : " participantes") + (mr.empatadoSetor ? " · empatado" : "") + "</span></div>" : "")
       : '<span class="rotulo">Ranking</span>') +
       '<p class="frase-esforco">' + esc(mr.frase) + "</p>";
     caixaRk.hidden = false;

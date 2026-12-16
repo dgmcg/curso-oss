@@ -26,6 +26,33 @@
 
   window.GGPCG = {
     api: api, ler: ler, gravar: gravar, apagar: apagar, esc: esc,
+    /* Setores presentes no ranking, em ordem alfabética ("Sem setor" por último) */
+    setores: function (rk) {
+      var vistos = {}, lista = [];
+      rk.forEach(function (r) { if (r.setor && !vistos[r.setor]) { vistos[r.setor] = 1; lista.push(r.setor); } });
+      return lista.sort(function (a, b) {
+        if (a === "Sem setor") return 1; if (b === "Sem setor") return -1;
+        return a.localeCompare(b, "pt-BR");
+      });
+    },
+    /* Ranking só de um setor, com a posição dentro do setor (mesma regra de empate do geral) */
+    noSetor: function (rk, setor) {
+      if (!setor) return rk;
+      var f = rk.filter(function (r) { return r.setor === setor; }).map(function (r) {
+        var c = {}; for (var k in r) c[k] = r[k]; c.posGeral = r.pos; c.pos = r.posSetor; return c;
+      });
+      f.forEach(function (r) { r.empatado = f.some(function (o) { return o !== r && o.pos === r.pos; }); });
+      return f;
+    },
+    /* Botões de filtro por setor; só aparecem quando há mais de um setor */
+    chipsSetor: function (setores, atual) {
+      if (setores.length < 2) return "";
+      var b = function (valor, rotulo) {
+        return '<button type="button" class="chip-setor" data-setor="' + esc(valor) + '" aria-pressed="' + (valor === atual) + '">' + esc(rotulo) + "</button>";
+      };
+      return '<div class="filtro-setor" role="group" aria-label="Filtrar o ranking por setor">' + b("", "Todos os setores") +
+        setores.map(function (s) { return b(s, s); }).join("") + "</div>";
+    },
     /* Nota no padrão brasileiro, com até 2 casas: 99,6 */
     num: function (n) { return n === null || n === undefined || n === "" ? "–" : Number(n).toLocaleString("pt-BR", { maximumFractionDigits: 2 }); },
     K_SESSAO: K_SESSAO, K_APARELHO: K_APARELHO,

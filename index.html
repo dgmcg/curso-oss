@@ -56,6 +56,7 @@
 
   /* Uma posição por quadro; quem divide a posição fica no mesmo quadro, com a moldura animada */
   function listaRanking(rk) {
+    if (!rk.length) return "<p>Ninguém deste setor entrou no curso.</p>";
     var grupos = [];
     rk.forEach(function (r) {
       var g = grupos[grupos.length - 1];
@@ -64,7 +65,8 @@
     return '<ol class="ranking">' + grupos.map(function (g) {
       var empate = g.membros.length > 1;
       return '<li class="ranking-grupo lugar-' + g.pos + '" aria-label="' + g.pos + 'º lugar' + (empate ? ", empate entre " + g.membros.length : "") + '">' +
-        '<svg class="moldura" aria-hidden="true"><rect width="100%" height="100%" rx="12" ry="12"/></svg>' +
+        '<svg class="moldura" aria-hidden="true"><rect class="moldura-base" width="100%" height="100%" rx="12" ry="12"/>' +
+        '<rect class="moldura-brilho" width="100%" height="100%" rx="12" ry="12" pathLength="100"/></svg>' +
         '<span class="ranking-pos"><b>' + g.pos + "º</b>" + (empate ? "<small>empate</small>" : "") + "</span>" +
         '<ul class="ranking-membros">' + g.membros.map(function (r) {
           return '<li class="ranking-membro"><span class="ranking-nome">' + esc(r.nome) + '</span><span class="ranking-nota">' + GGPCG.num(r.nota) + "<small> pts</small></span></li>";
@@ -82,9 +84,16 @@
     area.innerHTML =
       "<p>O ciclo terminou em <b>" + esc(j.fechamento) + "</b>. Obrigado a todos que participaram." +
       (j.proximaAbertura ? " O próximo ciclo abre em <b>" + esc(j.proximaAbertura) + "</b>." : "") + "</p>" +
-      (rk.length ? listaRanking(rk) : "") +
-      (rk.length ? "" : "<p>Ninguém entrou no curso neste ciclo.</p>") +
-      '<p class="aviso">' + regra + (info.pesos ? " A nota final soma " + info.pesos.blocos + "% da média dos blocos e " + info.pesos.jogo + "% do jogo." : "") + "</p>";
+      (rk.length ? G.chipsSetor(G.setores(rk), "") + '<div id="lista-ranking">' + listaRanking(rk) + "</div>" : "<p>Ninguém entrou no curso neste ciclo.</p>") +
+      '<p class="aviso">' + regra + (info.pesos ? " A nota final soma " + info.pesos.blocos + "% da média dos blocos e " + info.pesos.jogo + "% do jogo." : "") +
+      (G.setores(rk).length > 1 ? " No filtro por setor, a posição é contada só entre as pessoas daquele setor." : "") + "</p>";
+    area.querySelectorAll(".chip-setor").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var setor = btn.getAttribute("data-setor");
+        area.querySelectorAll(".chip-setor").forEach(function (o) { o.setAttribute("aria-pressed", String(o === btn)); });
+        document.getElementById("lista-ranking").innerHTML = listaRanking(G.noSetor(rk, setor));
+      });
+    });
   }
 
   function selecionar() {
