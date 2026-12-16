@@ -26,6 +26,8 @@
 
   window.GGPCG = {
     api: api, ler: ler, gravar: gravar, apagar: apagar, esc: esc,
+    /* Nota no padrão brasileiro, com até 2 casas: 99,6 */
+    num: function (n) { return n === null || n === undefined || n === "" ? "–" : Number(n).toLocaleString("pt-BR", { maximumFractionDigits: 2 }); },
     K_SESSAO: K_SESSAO, K_APARELHO: K_APARELHO,
     aparelho: function () { return (navigator.userAgent || "").slice(0, 150); },
     faltam: function (ms) {
@@ -131,7 +133,7 @@
     jaMax: function (el) {
       var p = D && D.item && D.progresso[D.item];
       if (!p || p.melhor === null || p.melhor < p.total) return false;
-      var placar = D.item === "jogo" ? p.melhor + " de 100" : p.melhor + " de " + p.total;
+      var placar = D.item === "jogo" ? GGPCG.num(p.melhor) + " de 100" : p.melhor + " de " + p.total;
       el.innerHTML = '<div class="plat-concluido"><span class="rotulo">Concluído</span><b>Você já fez a nota máxima aqui: ' + placar + ".</b>" +
         "<span>Não precisa refazer. O conteúdo da página continua disponível para consulta.</span>" + linkProximo(D.item) + "</div>";
       return true;
@@ -149,7 +151,7 @@
           .then(function (r) {
             if (r && r.ok) {
               s.classList.add("ok");
-              var placar = D.item === "jogo" ? r.melhor + " de 100" : r.melhor + " de " + r.total;
+              var placar = D.item === "jogo" ? GGPCG.num(r.melhor) + " de 100" : r.melhor + " de " + r.total;
               s.textContent = "Tentativa nº " + r.tentativa + " gravada. Sua melhor nota aqui: " + placar + (r.max ? ". Nota máxima!" : ".");
             } else {
               s.classList.add("erro");

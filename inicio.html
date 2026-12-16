@@ -103,7 +103,7 @@ window.PLAT.pronto(function (D) {
     var p = D.progresso[it.id];
     var fez = p.tentativas > 0, max = fez && p.melhor >= p.total;
     if (fez) feitos++;
-    var placar = it.id === "jogo" ? p.melhor + " de 100" : p.melhor + " de " + p.total;
+    var placar = it.id === "jogo" ? GGPCG.num(p.melhor) + " de 100" : p.melhor + " de " + p.total;
     var status = !fez ? "Ainda não feito · " + it.minutos + " min"
       : (max ? "Nota máxima · " : "Melhor nota: " + placar + " · ") + p.tentativas + (p.tentativas === 1 ? " tentativa" : " tentativas");
     var rotulo = !fez ? "Começar" : (max ? "Rever" : "Tentar de novo");
@@ -116,9 +116,9 @@ window.PLAT.pronto(function (D) {
   var total = D.itens.length;
   document.getElementById("h-prog").textContent = feitos + " de " + total + " etapas feitas";
   document.getElementById("barra-prog").style.width = Math.round(feitos / total * 100) + "%";
-  document.getElementById("v-blocos").textContent = D.notas.mediaBlocos === null ? "–" : D.notas.mediaBlocos;
-  document.getElementById("v-jogo").textContent = D.notas.jogo === null ? "–" : D.notas.jogo;
-  document.getElementById("v-final").textContent = D.notas.final;
+  document.getElementById("v-blocos").textContent = GGPCG.num(D.notas.mediaBlocos);
+  document.getElementById("v-jogo").textContent = GGPCG.num(D.notas.jogo);
+  document.getElementById("v-final").textContent = GGPCG.num(D.notas.final);
   document.getElementById("v-pesos").textContent = D.pesos.blocos + "% blocos + " + D.pesos.jogo + "% jogo" + (D.completo ? "" : " · parcial");
   var mr = D.meuRanking, caixaRk = document.getElementById("meu-ranking");
   if (mr) {

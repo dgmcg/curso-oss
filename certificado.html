@@ -40,7 +40,7 @@ window.PLAT.pronto(function (D) {
       "<p>Certificamos, de forma simbólica, que</p>" +
       '<p class="nome-cert"><mark>' + esc(c.nome) + "</mark></p>" +
       "<p>concluiu o mini curso <b>" + esc(c.curso) + "</b>, com seis blocos sobre a Lei Estadual nº 15.210/2013 e o Decreto Estadual nº 58.200/2025 e o jogo final Apito Final.</p>" +
-      '<div class="cert-dados"><span>Carga horária: ' + esc(c.cargaHoraria || "1 hora (60 minutos)") + "</span><span>Concluído em " + esc(c.data) + "</span><span>Nota final " + esc(c.nota) + " de 100</span></div>" +
+      '<div class="cert-dados"><span>Carga horária: ' + esc(c.cargaHoraria || "1 hora (60 minutos)") + "</span><span>Concluído em " + esc(c.data) + "</span><span>Nota final " + esc(GGPCG.num(c.nota)) + " de 100</span></div>" +
       '<div class="assinatura">' + esc(c.assinatura) + "</div>" +
       '<p class="cert-aviso">Certificado simbólico, sem validade acadêmica. Serve apenas como registro demonstrativo da conclusão do curso.</p>' +
     "</div>" +

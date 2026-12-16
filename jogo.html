@@ -662,9 +662,9 @@
     bSeguir.hidden = true; bPausa.hidden = true;
     var acertos = E.stats.reduce(function (s, x) { return s + x.acertos; }, 0);
     var erros = E.stats.reduce(function (s, x) { return s + x.erros; }, 0);
-    var nota = Math.max(0, Math.min(100, Math.round(100 * (acertos - 0.5 * erros) / TOTAL_BONS)));
+    var nota = Math.max(0, Math.min(100, Math.round(10000 * (acertos - 0.5 * erros) / TOTAL_BONS) / 100));
     secJogo.hidden = true; secFim.hidden = false;
-    $("fim-nota").textContent = nota;
+    $("fim-nota").textContent = nota.toLocaleString("pt-BR", { maximumFractionDigits: 2 });
     $("fim-resumo").innerHTML = "<b>" + acertos + " de " + TOTAL_BONS + "</b> cartas certas, <b>" + erros + "</b> " + (erros === 1 ? "erro" : "erros") +
       " e <b>" + E.pontos.toLocaleString("pt-BR") + "</b> pontos no modo " + (E.modo === "tranquilo" ? "tranquilo" : "partida") + ".";
     $("fim-fases").innerHTML = E.stats.map(function (s, i) {

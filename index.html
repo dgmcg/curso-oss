@@ -70,7 +70,7 @@
         ? '<ol class="ranking">' + rk.map(function (r) {
             return '<li class="ranking-item' + (r.pos <= 3 ? " podio" : "") + '"><span class="ranking-pos">' + posTexto(r) + "</span>" +
               '<span class="ranking-nome">' + esc(r.nome) + (r.empatado ? ' <small>empate</small>' : "") + "</span>" +
-              '<span class="ranking-nota">' + r.nota + "<small> pts</small></span></li>";
+              '<span class="ranking-nota">' + GGPCG.num(r.nota) + "<small> pts</small></span></li>";
           }).join("") + "</ol>"
         : "<p>Ninguém entrou no curso neste ciclo.</p>") +
       '<p class="aviso">' + regra + (info.pesos ? " A nota final soma " + info.pesos.blocos + "% da média dos blocos e " + info.pesos.jogo + "% do jogo." : "") + "</p>";

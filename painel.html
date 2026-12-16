@@ -74,9 +74,9 @@ table.tab tr:last-child td { border-bottom: 0; }
   }
   function media(lista, campo) {
     if (!lista.length) return null;
-    return Math.round(lista.reduce(function (s, r) { return s + r[campo]; }, 0) / lista.length);
+    return Math.round(lista.reduce(function (s, r) { return s + r[campo]; }, 0) / lista.length * 100) / 100;
   }
-  function sinal(n) { return n > 0 ? "+" + n : String(n); }
+  function sinal(n) { return n > 0 ? "+" + GGPCG.num(n) : GGPCG.num(n); }
 
   function montar(d) {
     var j = d.janela, rk = d.ranking;
@@ -91,7 +91,7 @@ table.tab tr:last-child td { border-bottom: 0; }
       '<div class="kpis">' +
         kpi("Participantes", rk.length, "entraram ao menos uma vez") +
         kpi("Concluíram", concluiram, "de " + rk.length + " fizeram as 7 etapas") +
-        kpi("Nota final média", mNota === null ? "–" : mNota, "de quem já tem tentativa") +
+        kpi("Nota final média", GGPCG.num(mNota), "de quem já tem tentativa") +
         kpi("Evolução média", mEv === null ? "–" : sinal(mEv) + " pts", "da 1ª tentativa à melhor nota") +
       "</div>";
 
@@ -113,11 +113,11 @@ table.tab tr:last-child td { border-bottom: 0; }
         return "<tr><td class=\"num\">" + r.pos + "º" + (r.empatado ? " =" : "") + "</td>" +
           "<td><b>" + esc(r.nome) + "</b>" + (r.nomeCompleto && r.nomeCompleto !== r.nome ? '<br><span class="fora">' + esc(r.nomeCompleto) + "</span>" : "") +
           (r.liberado ? "" : '<br><span class="fora">fora da aba Liberados</span>') + "</td>" +
-          '<td class="num"><b>' + r.nota + "</b></td>" +
-          '<td class="num">' + r.notaPrimeira + "</td>" +
+          '<td class="num"><b>' + GGPCG.num(r.nota) + "</b></td>" +
+          '<td class="num">' + GGPCG.num(r.notaPrimeira) + "</td>" +
           '<td class="num' + (r.evolucao > 0 ? " ev-pos" : "") + '">' + sinal(r.evolucao) + "</td>" +
-          '<td class="num">' + (r.mediaBlocos === null ? "–" : r.mediaBlocos) + "</td>" +
-          '<td class="num">' + (r.jogo === null ? "–" : r.jogo) + "</td>" +
+          '<td class="num">' + GGPCG.num(r.mediaBlocos) + "</td>" +
+          '<td class="num">' + GGPCG.num(r.jogo) + "</td>" +
           '<td class="num">' + r.tentativas + "</td>" +
           '<td class="num">' + r.feitas + "/7</td>" +
           '<td><span class="selo-esforco">' + esc(r.selo) + '</span><span class="frase-esforco">' + esc(r.frase) + "</span></td></tr>";
@@ -172,7 +172,7 @@ table.tab tr:last-child td { border-bottom: 0; }
     g.querySelectorAll(".linha-graf").forEach(function (el) {
       el.addEventListener("mousemove", function (e) {
         var r = window.__dadosGraf[Number(el.getAttribute("data-i"))];
-        dica.innerHTML = "<b>" + esc(r.nome) + "</b><br>1ª tentativa: " + r.notaPrimeira + " · Nota final: " + r.nota + "<br>Evolução: " + sinal(r.evolucao) + " pts";
+        dica.innerHTML = "<b>" + esc(r.nome) + "</b><br>1ª tentativa: " + GGPCG.num(r.notaPrimeira) + " · Nota final: " + GGPCG.num(r.nota) + "<br>Evolução: " + sinal(r.evolucao) + " pts";
         var caixa = g.getBoundingClientRect();
         var x = Math.min(e.clientX - caixa.left + 14, caixa.width - 200), y = e.clientY - caixa.top + 14;
         dica.style.left = Math.max(8, x) + "px"; dica.style.top = y + "px";
